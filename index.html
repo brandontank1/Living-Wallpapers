@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Living Wallpapers</title>
+<meta name="claude:search" content="Living Wallpapers is a prompt-to-live-wallpaper maker: describe any interactive background (abstract, cosmic, creatures, particles, shaders or scenes), and Claude writes an interactive animated desktop wallpaper you can preview, remix and download for Lively or Wallpaper Engine. It has a credits balance, a gallery of your wallpapers and preset prompts. Dark warm studio look with a large live preview.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#17110e;--panel:#221915;--line:#3a2c25;--ink:#f6ebe3;--dim:#b9a597;--peach:#f2b38b;--acc:#ff5a3c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+button,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 18px;font-weight:600}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--peach);outline-offset:2px}
+button:disabled{opacity:.5;cursor:not-allowed}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px clamp(16px,3vw,32px);border-bottom:1px solid var(--line)}
+.logo{font:800 26px/1 Syne,sans-serif;letter-spacing:-.02em;margin-right:auto}
+.logo b{color:var(--acc)}
+.pill{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 8px 6px 16px}
+.pill strong{font-size:20px;color:var(--peach)}
+.buy{background:var(--acc);color:#fff;min-height:36px;border-radius:999px;padding:0 14px}
+main{max-width:1320px;margin:0 auto;padding:20px clamp(16px,3vw,32px) 40px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px}
+@media(max-width:980px){main{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#000;border:1px solid var(--line);box-shadow:0 30px 80px -30px #000}
+.stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+.over{position:absolute;inset:0;display:none;place-content:center;text-align:center;gap:14px;background:rgba(23,17,14,.82);backdrop-filter:blur(6px);padding:20px}
+.over.on{display:grid}
+.over h3{font:700 24px/1.1 Syne,sans-serif;margin:0}
+.bar{width:min(360px,70vw);height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin:0 auto}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--peach),var(--acc));transition:width .4s}
+.over p{margin:0;color:var(--dim);font-size:14px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0 0}
+.tools .name{margin-right:auto;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.ghost{background:var(--panel);border:1px solid var(--line)}
+.ghost:hover{border-color:var(--peach)}
+.compose{margin-top:20px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+.compose h2{font:800 clamp(24px,3vw,34px)/1.05 Syne,sans-serif;margin:0 0 12px}
+textarea{width:100%;min-height:96px;resize:vertical;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chips button{min-height:36px;font-weight:500;font-size:14px;background:transparent;border:1px solid var(--line);border-radius:999px;padding:0 14px;color:var(--dim)}
+.styles button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.chips button:hover{color:var(--ink);border-color:var(--peach)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.go{background:var(--acc);color:#fff;font-size:17px;padding:0 26px;min-height:50px}
+.go small{font-weight:500;opacity:.85}
+label.pro{display:flex;align-items:center;gap:8px;color:var(--dim);font-size:14px;cursor:pointer}
+label.pro input{width:20px;height:20px;accent-color:var(--acc)}
+.msg{font-size:14px;color:var(--peach);min-height:1.4em;margin:10px 0 0}
+#remixBox{display:none;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+#remixBox.on{display:block}
+#remixBox input{flex:1 1 260px;min-height:48px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:0 14px;font-size:16px}
+aside h3{font:700 18px/1.2 Syne,sans-serif;margin:0 0 10px}
+.gal{display:grid;gap:10px}
+.card{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-weight:400}
+.card.cur{border-color:var(--acc)}
+.card b{display:block;font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card span{font-size:13px;color:var(--dim)}
+.note{font-size:13px;color:var(--dim);margin-top:18px;line-height:1.5}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:24px;max-width:min(640px,92vw);width:100%}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog h2{font:800 28px/1.05 Syne,sans-serif;margin:0 0 6px}
+.packs{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:18px 0}
+.pack{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:6px}
+.pack.best{border-color:var(--acc)}
+.pack em{font-style:normal;font-size:12px;color:var(--acc);font-weight:600}
+.pack strong{font:800 30px/1 Syne,sans-serif}
+.pack span{color:var(--dim);font-size:14px}
+.pack button{margin-top:6px;background:var(--acc);color:#fff}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Living <b>Wallpapers</b></div>
+  <div class="pill" title="Each wallpaper costs 1 credit (Pro quality costs 2)"><span>Credits</span><strong id="cred">5</strong><button class="buy" id="buyBtn">Get more</button></div>
+</header>
+
+<main>
+  <section>
+    <div class="stage" id="stage">
+      <iframe id="view" sandbox="allow-scripts" title="Live wallpaper preview"></iframe>
+      <div class="over" id="over">
+        <h3 id="ovTitle">Painting your wallpaper</h3>
+        <div class="bar"><i id="ovBar"></i></div>
+        <p id="ovText">Claude is writing the wallpaper, about 30 to 90 seconds.</p>
+        <div><button class="ghost" id="cancelBtn">Cancel and refund</button></div>
+      </div>
+    </div>
+    <div class="tools">
+      <div class="name" id="curName">Watcher Orb (sample)</div>
+      <button class="ghost" id="fsBtn">Full screen</button>
+      <button class="ghost" id="dlHtml">Download .html</button>
+      <button class="ghost" id="dlZip">Download for Lively / Wallpaper Engine</button>
+    </div>
+
+    <div class="compose">
+      <h2>Describe a wallpaper, get a live one</h2>
+      <textarea id="prompt" placeholder="A swarm of glowing moths that circle the cursor like a lamp, and scatter into sparks when you click…"></textarea>
+      <div class="chips styles" id="styles" role="group" aria-label="Style"></div>
+      <div class="chips" id="chips"></div>
+      <div class="row">
+        <button class="go" id="goBtn">Create wallpaper <small id="costLbl">· 1 credit</small></button>
+        <label class="pro"><input type="checkbox" id="pro"> Pro quality (slower, 2 credits)</label>
+      </div>
+      <div class="msg" id="msg" role="status"></div>
+      <div id="remixBox">
+        <div class="row">
+          <input id="remix" placeholder="Change it: add snow, make the cat orange, slower rain…">
+          <button class="ghost" id="remixBtn">Remix · 1 credit</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <aside>
+    <h3>Your wallpapers</h3>
+    <div class="gal" id="gal"></div>
+    <p class="note">Prototype: credits and wallpapers are kept in this browser only, and buying credits is simulated, so no money changes hands. Wallpapers run in a sealed preview with no access to this page.</p>
+  </aside>
+</main>
+
+<dialog id="shop">
+  <h2>Get credits</h2>
+  <p style="margin:0;color:var(--dim)">One credit makes one wallpaper or one remix. Demo mode: tapping a pack adds the credits for free.</p>
+  <div class="packs" id="packs"></div>
+  <div class="row" style="justify-content:flex-end"><button class="ghost" id="shopClose">Close</button></div>
+</dialog>
+
+<script type="application/json" id="orbSrc">"\u003c!doctype html>\u003chtml>\u003chead>\u003cmeta charset=utf8>\u003cmeta name=viewport content=\"width=device-width,initial-scale=1,viewport-fit=cover\">\u003cstyle>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#06041a;color:#fff}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}\u003c/style>\u003c/head>\u003cbody>\n\u003ctitle>Watcher Orb Wallpaper\u003c/title>\n\u003cmeta name=\"claude:viewport-fit-sides\" content=\"cover\">\n\u003cstyle>\n/* VOICE occasion, a calm living wallpaper\n   IDEA a celestial eye floating in a nebula, quietly watching your cursor\n   PICTURE full-screen canvas: aurora haze, parallax stars, glass orb whose iris follows the pointer\n   COLOUR midnight indigo ground, violet and teal haze, iris rose to cyan\n   TYPE none, pure picture\n   LAYOUT orb dead centre, nothing near the edges so desktop icons and taskbar stay clear */\n:root{color-scheme:dark}\nhtml,body{margin:0;height:100%;background:#06041a;overflow:hidden;cursor:default}\ncanvas{position:fixed;inset:0;width:100%;height:100%;display:block}\n\u003c/style>\n\u003ccanvas id=\"c\" aria-label=\"Animated nebula wallpaper with a glowing orb in the centre whose iris follows the mouse\">\u003c/canvas>\n\u003cscript>\n{\nconst c=document.getElementById('c'),x=c.getContext('2d');\nlet W=0,H=0,dpr=1,stars=[],sparks=[],t=0;\nconst m={x:0,y:0,last:-1e9,on:false},gaze={x:0,y:0},lean={x:0,y:0};\nlet blink=1,nextBlink=4;\nlet s=7;const r=()=>(s=s*16807%2147483647)/2147483647;\nconst reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;\nconst resize=()=>{dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0);\n s=7;stars=[];const n=Math.round(W*H/5000);\n for(let i=0;i\u003cn;i++)stars.push({x:r()*W,y:r()*H,z:.2+r()*.8,p:r()*6.28,h:r()\u003c.15?'#ffd6f5':r()\u003c.3?'#bdf3ff':'#ffffff'});};\nconst ro=new ResizeObserver(resize);ro.observe(document.body);resize();\naddEventListener('pointermove',e=>{m.x=e.clientX;m.y=e.clientY;m.last=t;m.on=true;\n if(sparks.length\u003c140)for(let i=0;i\u003c2;i++)sparks.push({x:m.x,y:m.y,vx:(Math.random()-.5)*.6,vy:(Math.random()-.5)*.6-.2,l:1,h:Math.random()\u003c.5?'255,140,220':'120,230,255'});});\nconst blob=(cx,cy,rad,col,a)=>{const g=x.createRadialGradient(cx,cy,0,cx,cy,rad);g.addColorStop(0,`rgba(${col},${a})`);g.addColorStop(1,`rgba(${col},0)`);x.fillStyle=g;x.fillRect(cx-rad,cy-rad,rad*2,rad*2);};\nconst frame=()=>{t+=1/60;\n const cx=W/2,cy=H*.47,R=Math.min(W,H)*.13;\n // target: mouse, or a slow wander when idle\n let tx,ty;\n if(m.on&&t-m.last\u003c5){tx=m.x;ty=m.y;}else{tx=cx+Math.cos(t*.31)*W*.3;ty=cy+Math.sin(t*.47)*H*.25;}\n const dx=tx-cx,dy=ty-cy,d=Math.hypot(dx,dy)||1,k=Math.min(1,d/(Math.min(W,H)*.45));\n gaze.x+=(dx/d*k-gaze.x)*.08;gaze.y+=(dy/d*k-gaze.y)*.08;\n lean.x+=(dx*.04-lean.x)*.05;lean.y+=(dy*.04-lean.y)*.05;\n // background\n const bg=x.createLinearGradient(0,0,W*.3,H);bg.addColorStop(0,'#07041c');bg.addColorStop(.55,'#140a36');bg.addColorStop(1,'#04122a');\n x.globalCompositeOperation='source-over';x.fillStyle=bg;x.fillRect(0,0,W,H);\n x.globalCompositeOperation='lighter';\n const big=Math.max(W,H);\n blob(W*(.25+.08*Math.sin(t*.07)),H*(.3+.1*Math.cos(t*.05)),big*.55,'120,50,220',.22);\n blob(W*(.78+.07*Math.cos(t*.06)),H*(.65+.08*Math.sin(t*.08)),big*.5,'0,170,190',.16);\n blob(W*(.55+.1*Math.sin(t*.04)),H*(.15+.06*Math.sin(t*.09)),big*.4,'230,60,170',.12);\n blob(cx,cy,R*5.5,'150,90,255',.14);\n // stars with parallax\n for(const st of stars){const px=st.x-gaze.x*30*st.z,py=st.y-gaze.y*30*st.z;\n  const a=.25+.6*st.z*(.6+.4*Math.sin(t*1.4+st.p));x.globalAlpha=a;x.fillStyle=st.h;\n  const sz=st.z*1.6;x.fillRect(px,py,sz,sz);}\n x.globalAlpha=1;\n // orbit rings\n const ox=cx+lean.x,oy=cy+lean.y;\n for(let ring=0;ring\u003c2;ring++){const rr=R*(1.55+ring*.45),tilt=.28+gaze.y*.12,rot=-.35+gaze.x*.25+ring*.5,n=ring?70:50;\n  for(let i=0;i\u003cn;i++){const a=i/n*6.283+t*(ring?.12:-.18);\n   const ex=Math.cos(a)*rr,ey=Math.sin(a)*rr*tilt;\n   const px=ox+ex*Math.cos(rot)-ey*Math.sin(rot),py=oy+ex*Math.sin(rot)+ey*Math.cos(rot);\n   const front=Math.sin(a)>0;if(!front)continue;\n   x.globalAlpha=.35+.5*Math.sin(a);x.fillStyle=ring?'#9ff0ff':'#ffb8ec';x.beginPath();x.arc(px,py,ring?1.3:1.8,0,6.283);x.fill();}}\n x.globalAlpha=1;\n // halo\n blob(ox,oy,R*2.2,'190,130,255',.35);\n x.globalCompositeOperation='source-over';\n // glass body\n const body=x.createRadialGradient(ox-R*.35,oy-R*.4,R*.1,ox,oy,R);\n body.addColorStop(0,'#3b2a78');body.addColorStop(.7,'#120a30');body.addColorStop(1,'#1d1450');\n x.fillStyle=body;x.beginPath();x.arc(ox,oy,R,0,6.283);x.fill();\n // iris\n nextBlink-=1/60;if(nextBlink\u003c0){blink=Math.max(0,blink-.18);if(blink===0)nextBlink=3+Math.random()*5;}else blink=Math.min(1,blink+.12);\n x.save();x.beginPath();x.arc(ox,oy,R*.98,0,6.283);x.clip();\n const ix=ox+gaze.x*R*.42,iy=oy+gaze.y*R*.42,IR=R*.5;\n x.translate(ix,iy);x.scale(1-Math.abs(gaze.x)*.15,(1-Math.abs(gaze.y)*.15)*Math.max(.05,blink));\n const ir=x.createRadialGradient(0,0,IR*.1,0,0,IR);\n ir.addColorStop(0,'#fff6fd');ir.addColorStop(.25,'#ff7ad9');ir.addColorStop(.65,'#7c5cff');ir.addColorStop(.92,'#3fe0ff');ir.addColorStop(1,'rgba(63,224,255,0)');\n x.fillStyle=ir;x.beginPath();x.arc(0,0,IR,0,6.283);x.fill();\n x.strokeStyle='rgba(255,255,255,.18)';x.lineWidth=1;\n for(let i=0;i\u003c36;i++){const a=i/36*6.283+t*.05;x.beginPath();x.moveTo(Math.cos(a)*IR*.3,Math.sin(a)*IR*.3);x.lineTo(Math.cos(a)*IR*.85,Math.sin(a)*IR*.85);x.stroke();}\n const pr=IR*(.26+.03*Math.sin(t*1.3));\n x.fillStyle='#0a0620';x.beginPath();x.arc(0,0,pr,0,6.283);x.fill();\n x.restore();\n // glass highlights\n x.fillStyle='rgba(255,255,255,.22)';x.beginPath();x.ellipse(ox-R*.38,oy-R*.48,R*.3,R*.14,-.6,0,6.283);x.fill();\n x.fillStyle='rgba(255,255,255,.6)';x.beginPath();x.arc(ox-R*.2,oy-R*.62,R*.04,0,6.283);x.fill();\n x.strokeStyle='rgba(200,170,255,.45)';x.lineWidth=1.5;x.beginPath();x.arc(ox,oy,R,0,6.283);x.stroke();\n // back half of rings drawn behind? draw front sparkles trail\n x.globalCompositeOperation='lighter';\n for(let i=sparks.length-1;i>=0;i--){const p=sparks[i];p.x+=p.vx;p.y+=p.vy;p.l-=.018;\n  if(p.l\u003c=0){sparks.splice(i,1);continue;}\n  x.fillStyle=`rgba(${p.h},${p.l*.8})`;x.beginPath();x.arc(p.x,p.y,1+2*p.l,0,6.283);x.fill();}\n x.globalCompositeOperation='source-over';\n if(!reduce)requestAnimationFrame(frame);\n};\nframe();\nif(reduce)addEventListener('pointermove',()=>requestAnimationFrame(frame));\n}\n\u003c/script>\n\n\u003c/body>\u003c/html>"</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+
+const DEMO = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Lantern Pond</title><style>html,body{margin:0;height:100%;overflow:hidden;background:#0b0f1c}canvas{display:block;width:100vw;height:100vh}</style></head><body><canvas id="c"></canvas><script>
+(function(){var c=document.getElementById('c'),x=c.getContext('2d'),W,H,mx=-1e3,my=-1e3,t=0;
+function rs(){W=c.width=innerWidth*devicePixelRatio;H=c.height=innerHeight*devicePixelRatio}addEventListener('resize',rs);rs();
+var lit=0;try{lit=+localStorage.lit||0}catch(e){}
+var L=[];for(var i=0;i<6;i++)L.push({x:.15+i*.14,y:.42+Math.sin(i*1.7)*.05,on:(lit>>i)&1,sw:0});
+var F=[];for(i=0;i<70;i++)F.push({x:Math.random(),y:.35+Math.random()*.4,p:Math.random()*6});
+var S=[];for(i=0;i<160;i++)S.push([Math.random(),Math.random()*.55,Math.random()]);
+var R=[];
+function hr(){var d=new Date();return d.getHours()+d.getMinutes()/60}
+function sky(h){var n=h<6||h>20?1:h<8?(8-h)/2:h>18?(h-18)/2:0;return n}
+addEventListener('mousemove',function(e){mx=e.clientX*devicePixelRatio;my=e.clientY*devicePixelRatio});
+addEventListener('click',function(e){var px=e.clientX*devicePixelRatio,py=e.clientY*devicePixelRatio,hit=0;
+L.forEach(function(l,i){if(Math.hypot(px-l.x*W,py-l.y*H)<H*.05){l.on^=1;l.sw=1;hit=1}});
+if(!hit&&py>H*.62)R.push({x:px,y:py,r:0});var b=0;L.forEach(function(l,i){b|=l.on<<i});try{localStorage.lit=b}catch(e){}});
+function f(){t+=1/60;var n=sky(hr()),g=x.createLinearGradient(0,0,0,H*.62);
+g.addColorStop(0,n>.5?'#0b1030':'#3b5c8f');g.addColorStop(1,n>.5?'#3a2a4a':'#f0a77a');x.fillStyle=g;x.fillRect(0,0,W,H*.62);
+x.globalAlpha=n;x.fillStyle='#fff';S.forEach(function(s){x.globalAlpha=n*(.4+.6*Math.sin(t*2+s[2]*9)**2);x.fillRect(s[0]*W,s[1]*H,2,2)});x.globalAlpha=1;
+x.fillStyle=n>.5?'#f4ecd0':'#fff4d6';x.beginPath();x.arc(W*.8,H*.18,H*.05,0,7);x.fill();
+x.fillStyle='#141a24';x.beginPath();x.moveTo(0,H*.62);for(i=0;i<=20;i++)x.lineTo(i/20*W,H*(.5+.06*Math.sin(i*1.3)+.03*Math.cos(i*3.1)));x.lineTo(W,H*.62);x.fill();
+var w=x.createLinearGradient(0,H*.62,0,H);w.addColorStop(0,n>.5?'#1a1a33':'#6b6f96');w.addColorStop(1,'#070a12');x.fillStyle=w;x.fillRect(0,H*.62,W,H);
+L.forEach(function(l){l.sw*=.97;var lx=l.x*W+Math.sin(t*3)*l.sw*20,ly=l.y*H;x.strokeStyle='#222';x.beginPath();x.moveTo(lx,ly-H*.2);x.lineTo(lx,ly);x.stroke();
+if(l.on){var gg=x.createRadialGradient(lx,ly,0,lx,ly,H*.12);gg.addColorStop(0,'rgba(255,190,110,.55)');gg.addColorStop(1,'rgba(255,190,110,0)');x.fillStyle=gg;x.fillRect(lx-H*.12,ly-H*.12,H*.24,H*.24);
+x.fillStyle='rgba(255,180,100,.25)';x.fillRect(lx-H*.012,H*1.24-ly,H*.024,H*.08)}
+x.fillStyle=l.on?'#ffb35c':'#4a3a33';x.beginPath();x.ellipse(lx,ly,H*.02,H*.028,0,0,7);x.fill();
+if(Math.hypot(mx-lx,my-ly)<H*.05){x.strokeStyle='rgba(255,255,255,.6)';x.lineWidth=2;x.stroke();x.lineWidth=1}});
+F.forEach(function(p){var px=p.x*W,py=p.y*H,d=Math.hypot(mx-px,my-py);if(d<H*.25){p.x+=(mx-px)/W*.004;p.y+=(my-py)/H*.004}
+p.x+=Math.sin(t+p.p)*.0004;p.y+=Math.cos(t*.7+p.p)*.0003;x.fillStyle='rgba(220,255,140,'+(n*.9*(.5+.5*Math.sin(t*3+p.p)))+')';x.beginPath();x.arc(px,py,2.5*devicePixelRatio,0,7);x.fill()});
+R=R.filter(function(r){r.r+=2*devicePixelRatio;x.strokeStyle='rgba(200,220,255,'+(1-r.r/200)+')';x.beginPath();x.ellipse(r.x,r.y,r.r,r.r*.3,0,0,7);x.stroke();return r.r<200});
+var cnt=L.filter(function(l){return l.on}).length;x.fillStyle='rgba(255,255,255,.7)';x.font=(14*devicePixelRatio)+'px sans-serif';x.fillText('Click lanterns to light them ('+cnt+'/6) · click the water',20*devicePixelRatio,H-20*devicePixelRatio);
+requestAnimationFrame(f)}f()})();
+<\/script></body></html>`;
+
+const STYLES = [
+  ["Any",""],
+  ["Cosmic & abstract","abstract or cosmic: nebulae, orbs, auroras, light and glow, like a living piece of space art"],
+  ["Creatures","a living creature or character (original) that notices the cursor, reacts, idles and has moods"],
+  ["Generative art","generative art: flow fields, noise, geometry, patterns that evolve and respond to the cursor"],
+  ["Particles & physics","particles and physics: thousands of particles, springs, fluids, gravity, things you can push, pull and throw"],
+  ["Sci-fi interface","a sci-fi interface or HUD: scanners, radar, holograms, data streams that react to the cursor"],
+  ["Shader / 3D","a raw WebGL fragment-shader or pseudo-3D scene: raymarched shapes, tunnels, liquid metal, written inline with no libraries"],
+  ["Scenes","an illustrated place (a room, landscape or street) with parallax and clickable details"]
+];
+const PRESETS = [
+  "A giant jellyfish made of light drifting through the dark, its tentacles curl toward the cursor and click releases a pulse of glowing spores",
+  "Black hole with an accretion disk that bends the starfield around the mouse, click to drop a star in and watch it spiral",
+  "A swarm of 3000 glowing particles that flock like starlings and scatter from the cursor, hold the mouse to make them form a ring",
+  "Liquid chrome blob that stretches toward the cursor and ripples when clicked, raymarched shader",
+  "Sleepy fox spirit made of blue fire that follows the mouse with its eyes, wakes up when you move fast, purrs when you hover",
+  "Holographic radar HUD that tracks the cursor as a target, with scrolling data and a real clock",
+  "Ink in water: colours bloom from every click and swirl in a flow field the mouse stirs",
+  "Terminal-green digital rain where the letters part around the cursor"
+];
+
+const SYSTEM = `You are Living Wallpapers, an expert creative coder who writes premium interactive live desktop wallpapers as ONE self-contained HTML file. These are sold to people, so each must feel like a polished, mesmerising piece of art, not a tech demo.
+Make whatever KIND of wallpaper the request asks for. It can be anything: abstract or cosmic art, a creature that watches you, generative patterns, particle physics, a sci-fi interface, a WebGL shader, an illustrated scene. Do not default to a cosy illustrated landscape unless asked.
+Quality bar:
+- Full-window <canvas> (2D or WebGL) that fills any size and handles resize and devicePixelRatio (cap at 2). Rich depth: layered glow (additive blending), parallax, soft gradients, subtle motion everywhere even when the mouse is still (an idle wander or breathing).
+- The cursor is the star: the wallpaper clearly notices and responds to pointer movement (follow, flee, bend, attract, look at, ripple). Add click or hold interactions that are satisfying. When the pointer is idle for a few seconds, drift into a calm autonomous mode.
+- Keep the focal point near the centre and keep edges calm so desktop icons and the taskbar stay readable. No text on screen unless the idea needs it (a HUD, a clock).
+- One strong colour palette, chosen for the idea. Smooth 60fps: reuse gradients, avoid per-frame allocations in big loops, keep particle counts sensible.
+- Where it fits the idea, add a touch of persistence (something saved in localStorage; wrap every localStorage call in try/catch) or awareness of the real time of day. Optional ambient sound via Web Audio synthesis only, OFF by default behind a tiny speaker button.
+- No external resources at all: no images, fonts, libraries, CDNs or fetch. Pure inline JS and CSS. No alert/prompt. No console errors. Honour prefers-reduced-motion by slowing down.
+- Keep it tight: at most about 450 lines. Clever reusable functions over repetition.
+Output ONLY the complete HTML document, starting with <!DOCTYPE html> and ending with </html>. No explanation, no markdown fences.`;
+
+const PACKS = [
+  {n:10,p:"£2.99",d:"Try a few scenes"},
+  {n:50,p:"£9.99",d:"Best value, 20p each",best:1},
+  {n:200,p:"£7.99 / month",d:"Creator plan, monthly refill"}
+];
+
+// ---------- state ----------
+const store = {
+  get(k,d){try{const v=localStorage.getItem('ws_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem('ws_'+k,JSON.stringify(v));return true}catch(e){return false}}
+};
+let credits = store.get('credits',5);
+let gallery = store.get('gallery',[]);
+const ORB = JSON.parse($('orbSrc').textContent);
+const SAMPLES = [{id:'orb',name:'Watcher Orb (sample)',prompt:'A celestial eye in a nebula that watches your cursor',html:ORB,ts:0},{id:'demo',name:'Lantern Pond (sample)',prompt:'Sample wallpaper',html:DEMO,ts:0}];
+let cur = SAMPLES[0];
+let busy = null;
+let styleHint = '';
+let sample = null, downloads = null;
+
+function setCredits(n){credits=n;store.set('credits',n);$('cred').textContent=n}
+function cost(){return $('pro').checked?2:1}
+function msg(t){$('msg').textContent=t||''}
+
+function show(item){
+  cur=item;
+  $('view').srcdoc=item.html;
+  $('curName').textContent=item.name;
+  $('remixBox').classList.toggle('on',true);
+  renderGal();
+}
+
+function renderGal(){
+  const g=$('gal');g.textContent='';
+  const items=[...SAMPLES,...gallery];
+  items.forEach(it=>{
+    const b=document.createElement('button');b.className='card'+(it.id===cur.id?' cur':'');
+    const t=document.createElement('b');t.textContent=it.name;
+    const s=document.createElement('span');s.textContent=it.ts?new Date(it.ts).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'Included sample';
+    b.append(t,s);b.onclick=()=>{if(!busy)show(it)};g.append(b);
+  });
+}
+
+function nameFrom(p){
+  const w=p.replace(/[^\w\s'-]/g,'').trim().split(/\s+/).slice(0,4).join(' ');
+  return w?w[0].toUpperCase()+w.slice(1):'Untitled wallpaper';
+}
+
+function extract(text){
+  let s=text.indexOf('<!DOCTYPE');if(s<0)s=text.search(/<html/i);
+  const e=text.toLowerCase().lastIndexOf('</html>');
+  if(s<0||e<0)return null;
+  return text.slice(s,e+7);
+}
+
+// ---------- generate ----------
+async function generate(userPrompt,base){
+  if(busy)return;
+  const c=base?1:cost();
+  if(credits<c){msg('Not enough credits.');$('shop').showModal();return}
+  setCredits(credits-c);msg('');
+  const ctl=new AbortController();busy={ctl,c};
+  $('over').classList.add('on');$('ovBar').style.width='3%';
+  $('ovTitle').textContent=base?'Remixing your wallpaper':'Painting your wallpaper';
+  $('ovText').textContent='Claude is writing the wallpaper, usually 30 to 120 seconds.';
+  setBusyUI(true);
+  const input=base
+    ?SYSTEM+'\n\nHere is an existing wallpaper:\n\n'+base.html+'\n\nRewrite it in full with this change, keeping everything else that works: '+userPrompt
+    :SYSTEM+(styleHint?'\n\nStyle direction: '+styleHint+'.':'')+'\n\nThe wallpaper to create: '+userPrompt;
+  const target=base?Math.max(base.html.length,12000):26000;
+  try{
+    const tier=(!base&&c===2)?'complex':'default';
+    const r=sample?await sample(input,{
+      modelTier:(!base&&c===2)?'complex':'default',
+      signal:ctl.signal,cache:false,
+      onText:({text})=>{
+        const pct=Math.min(95,3+92*text.length/target);
+        $('ovBar').style.width=pct+'%';
+        $('ovText').textContent=text.length<200?'Dreaming up the idea…':'Writing code: '+(text.length/1024).toFixed(1)+' KB so far';
+      }
+    }):await askBackend(input,tier,ctl.signal);
+    const html=extract(r.text||'');
+    if(!html||r.truncated)throw {message:r.truncated?'The wallpaper came out too long and was cut off.':'Claude did not return a wallpaper.'};
+    const item={id:'w'+Date.now(),name:base?base.name+' (remix)':nameFrom(userPrompt),prompt:userPrompt,html,ts:Date.now()};
+    gallery.unshift(item);
+    while(gallery.length&&!store.set('gallery',gallery.slice(0,12)))gallery.pop();
+    gallery=gallery.slice(0,12);
+    show(item);msg('Done. Move your mouse over it and click things.');
+    $('ovBar').style.width='100%';
+  }catch(e){
+    setCredits(credits+c);
+    if(e&&e.name==='AbortError')msg('Cancelled. Your credit was refunded.');
+    else if(e&&e.code==='rate_limited')msg('Too many requests right now. Wait a minute and try again. Credit refunded.');
+    else if(e&&e.code==='not_granted')msg('AI access was not allowed for this page. Credit refunded.');
+    else msg(((e&&e.message)||'Something went wrong.')+' Credit refunded, try again.');
+  }finally{
+    busy=null;$('over').classList.remove('on');setBusyUI(false);
+  }
+}
+
+function setBusyUI(b){['goBtn','remixBtn','dlHtml','dlZip'].forEach(id=>$(id).disabled=b)}
+
+// ---------- AI backend (used when not running inside claude.ai) ----------
+// Expects POST /api/generate {prompt, tier} -> {text, truncated}. Build it on Vercel with the
+// Claude API key kept in an environment variable on the server, never in this file.
+async function askBackend(prompt,tier,signal){
+  let n=0;const tick=setInterval(()=>{n++;$('ovBar').style.width=Math.min(92,3+n*1.2)+'%';$('ovText').textContent='Writing code… '+n+'s'},1000);
+  try{
+    const res=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,tier}),signal});
+    if(res.status===404)throw {message:'The AI backend is not connected yet.'};
+    if(res.status===429)throw {code:'rate_limited'};
+    if(!res.ok)throw {message:'The AI server returned an error ('+res.status+').'};
+    return await res.json();
+  }finally{clearInterval(tick)}
+}
+
+// ---------- downloads ----------
+function slug(){return cur.name.replace(/[^\w]+/g,'-').replace(/^-|-$/g,'')||'wallpaper'}
+async function save(filename,data){
+  if(!downloads){
+    const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type:'text/html'}));
+    a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+    msg('Saved '+filename+'.');return}
+  try{await downloads.save({filename,data});msg('Saved '+filename+'.')}
+  catch(e){if(e&&e.code!=='declined')msg('Could not save the file ('+(e.code||'error')+').')}
+}
+async function zip(){
+  if(!window.JSZip){msg('Zip library did not load. Use Download .html instead.');return}
+  const z=new JSZip(),f=slug();
+  z.file('index.html',cur.html);
+  z.file('project.json',JSON.stringify({title:cur.name,type:'web',file:'index.html',description:'Made with Living Wallpapers: '+cur.prompt},null,2));
+  z.file('LivelyInfo.json',JSON.stringify({AppVersion:'1.0.0.0',Title:cur.name,Desc:cur.prompt,Author:'Living Wallpapers',License:'',Contact:'',Type:1,FileName:'index.html'},null,2));
+  z.file('HOW-TO-INSTALL.txt','Lively Wallpaper (free, Windows): open Lively, click +, choose this zip.\r\nWallpaper Engine: open the Wallpaper Editor, Create Wallpaper, pick index.html from this folder, then Save.\r\nAny browser: open index.html to try it.\r\n');
+  save(f+'.zip',await z.generateAsync({type:'blob'}));
+}
+
+// ---------- wire up ----------
+PRESETS.forEach(p=>{const b=document.createElement('button');b.textContent=p.split(/,| that | with | where /)[0].slice(0,42);b.onclick=()=>{$('prompt').value=p;$('prompt').focus()};$('chips').append(b)});
+STYLES.forEach(([n,d],i)=>{const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-pressed',i===0);
+  b.onclick=()=>{styleHint=d;document.querySelectorAll('#styles button').forEach(x=>x.setAttribute('aria-pressed',x===b))};$('styles').append(b)});
+PACKS.forEach(k=>{
+  const d=document.createElement('div');d.className='pack'+(k.best?' best':'');
+  if(k.best){const e=document.createElement('em');e.textContent='Most popular';d.append(e)}
+  const s=document.createElement('strong');s.textContent=k.n+' credits';
+  const p=document.createElement('span');p.textContent=k.p+' · '+k.d;
+  const b=document.createElement('button');b.textContent='Add (demo)';
+  b.onclick=()=>{setCredits(credits+k.n);$('shop').close();msg(k.n+' demo credits added.')};
+  d.append(s,p,b);$('packs').append(d);
+});
+$('buyBtn').onclick=()=>$('shop').showModal();
+$('shopClose').onclick=()=>$('shop').close();
+$('pro').onchange=()=>{$('costLbl').textContent='· '+cost()+' credit'+(cost()>1?'s':'')};
+$('goBtn').onclick=()=>{const p=$('prompt').value.trim();if(p.length<6){msg('Describe your scene in a few words first.');$('prompt').focus();return}generate(p)};
+$('remixBtn').onclick=()=>{const p=$('remix').value.trim();if(!p){$('remix').focus();return}generate(p,cur).then(()=>{$('remix').value=''})};
+$('remix').onkeydown=e=>{if(e.key==='Enter')$('remixBtn').click()};
+$('cancelBtn').onclick=()=>{if(busy)busy.ctl.abort()};
+$('fsBtn').onclick=()=>{const s=$('stage');(s.requestFullscreen||s.webkitRequestFullscreen||(()=>{})).call(s)?.catch?.(()=>{})};
+$('dlHtml').onclick=()=>save(slug()+'.html',cur.html);
+$('dlZip').onclick=zip;
+
+setCredits(credits);show(cur);
+
+(async()=>{
+  for(let i=0;i<40&&!(window.claude&&claude.use);i++)await new Promise(r=>setTimeout(r,250));
+  if(!window.claude||!claude.use)return;
+  sample=await claude.use('sample');
+  downloads=await claude.use('downloads');
+})();
+}
+</script>
+</body>
+</html>
