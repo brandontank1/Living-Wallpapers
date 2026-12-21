@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Log in · Living Wallpapers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#17110e;--panel:#221915;--line:#3a2c25;--ink:#f6ebe3;--dim:#b9a597;--peach:#f2b38b;--acc:#ff5a3c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,rgba(255,90,60,.14),transparent 60%),radial-gradient(900px 500px at -10% 110%,rgba(242,179,139,.10),transparent 60%),var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;display:grid;grid-template-rows:auto 1fr}
+button,input{font:inherit;color:inherit}
+header{display:flex;align-items:center;padding:14px clamp(16px,3vw,32px);border-bottom:1px solid var(--line)}
+.logo{font:800 26px/1 Syne,sans-serif;letter-spacing:-.02em;color:inherit;text-decoration:none}
+.logo b{color:var(--acc)}
+main{display:grid;place-items:center;padding:32px 16px}
+.card{width:min(420px,100%);background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:28px;box-shadow:0 30px 80px -30px #000}
+h1{font:800 30px/1.05 Syne,sans-serif;margin:0 0 6px}
+.sub{color:var(--dim);margin:0 0 20px;font-size:15px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:20px}
+.tabs button{border:0;background:transparent;min-height:40px;border-radius:9px;font-weight:600;color:var(--dim);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 0 var(--line)}
+label{display:block;font-size:14px;color:var(--dim);margin:0 0 6px}
+input{width:100%;min-height:48px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:0 14px;font-size:16px;margin-bottom:14px}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--peach);outline-offset:2px}
+.go{width:100%;min-height:50px;border:0;border-radius:12px;background:var(--acc);color:#fff;font-weight:600;font-size:17px;cursor:pointer;margin-top:4px}
+.go:disabled{opacity:.5;cursor:not-allowed}
+.link{background:none;border:0;padding:0;color:var(--peach);cursor:pointer;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;font-size:14px;color:var(--dim)}
+.foot a{color:var(--dim)}
+.msg{min-height:1.4em;margin:14px 0 0;font-size:14px;color:var(--peach)}
+.msg.ok{color:#9fe0b4}
+.perk{display:flex;gap:10px;align-items:center;margin-bottom:18px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font-size:14px;color:var(--dim)}
+.perk strong{color:var(--peach)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><a class="logo" href="/">Living <b>Wallpapers</b></a></header>
+<main>
+  <div class="card">
+    <h1 id="title">Welcome back</h1>
+    <p class="sub" id="sub">Log in to create, remix and keep your credits on any device.</p>
+
+    <div class="tabs" role="tablist" id="tabs">
+      <button role="tab" id="tabIn" aria-selected="true">Log in</button>
+      <button role="tab" id="tabUp" aria-selected="false">Create account</button>
+    </div>
+
+    <div class="perk" id="perk" hidden>New accounts get <strong>3 free credits</strong> to start.</div>
+
+    <form id="form" novalidate>
+      <div id="emailRow">
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="email" required>
+      </div>
+      <div id="passRow">
+        <label for="pass">Password</label>
+        <input id="pass" type="password" autocomplete="current-password" minlength="8" required>
+      </div>
+      <button class="go" id="go" type="submit">Log in</button>
+    </form>
+
+    <div class="foot">
+      <button class="link" id="forgot" type="button">Forgot password?</button>
+      <a href="/">Back to the studio</a>
+    </div>
+    <p class="msg" id="msg" role="status"></p>
+  </div>
+</main>
+
+<script src="/account.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const q = new URLSearchParams(location.search);
+let view = q.get('reset') ? 'reset' : q.get('signup') ? 'up' : 'in'; // in | up | forgot | reset
+
+function say(t, ok) { $('msg').textContent = t || ''; $('msg').classList.toggle('ok', !!ok); }
+
+function render() {
+  const t = {
+    in: ['Welcome back', 'Log in to create, remix and keep your credits on any device.', 'Log in'],
+    up: ['Create your account', 'Make live wallpapers and keep your credits safe in your account.', 'Create account'],
+    forgot: ['Reset your password', 'We will email you a link to choose a new password.', 'Send reset link'],
+    reset: ['Choose a new password', 'Pick a password with at least 8 characters.', 'Save new password']
+  }[view];
+  $('title').textContent = t[0]; $('sub').textContent = t[1]; $('go').textContent = t[2];
+  $('tabs').hidden = view === 'forgot' || view === 'reset';
+  $('tabIn').setAttribute('aria-selected', view === 'in');
+  $('tabUp').setAttribute('aria-selected', view === 'up');
+  $('perk').hidden = view !== 'up';
+  $('emailRow').hidden = view === 'reset';
+  $('passRow').hidden = view === 'forgot';
+  $('pass').autocomplete = view === 'in' ? 'current-password' : 'new-password';
+  $('forgot').textContent = view === 'forgot' ? 'Back to log in' : 'Forgot password?';
+  $('forgot').hidden = view === 'reset';
+  say('');
+}
+
+$('tabIn').onclick = () => { view = 'in'; render(); };
+$('tabUp').onclick = () => { view = 'up'; render(); };
+$('forgot').onclick = () => { view = view === 'forgot' ? 'in' : 'forgot'; render(); };
+
+$('form').onsubmit = async e => {
+  e.preventDefault();
+  const A = await LWAccount.ready;
+  if (A.mode !== 'live') return say('Accounts are not switched on for this site yet.');
+  const sb = A.client, email = $('email').value.trim(), password = $('pass').value;
+  if (view !== 'reset' && !/^\S+@\S+\.\S+$/.test(email)) return say('Enter your email address.');
+  if (view !== 'forgot' && password.length < 8) return say('Passwords need at least 8 characters.');
+  $('go').disabled = true; say('');
+  try {
+    if (view === 'in') {
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      location.href = '/';
+    } else if (view === 'up') {
+      const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + '/' } });
+      if (error) throw error;
+      if (data.session) location.href = '/';
+      else say('Nearly there. Check your inbox and tap the link to confirm your email.', true);
+    } else if (view === 'forgot') {
+      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/login.html?reset=1' });
+      if (error) throw error;
+      say('If that email has an account, a reset link is on its way.', true);
+    } else {
+      const { error } = await sb.auth.updateUser({ password });
+      if (error) throw error;
+      say('Password saved. Taking you to the studio…', true);
+      setTimeout(() => { location.href = '/'; }, 900);
+    }
+  } catch (err) {
+    const m = String(err && err.message || '');
+    say(/invalid login/i.test(m) ? 'That email and password do not match.'
+      : /not confirmed/i.test(m) ? 'Please confirm your email first. Check your inbox for the link.'
+      : /already registered/i.test(m) ? 'That email already has an account. Log in instead.'
+      : m || 'Something went wrong. Please try again.');
+  } finally { $('go').disabled = false; }
+};
+
+render();
+LWAccount.ready.then(A => {
+  if (A.mode !== 'live') { say('Accounts are not switched on for this site yet.'); return; }
+  A.client.auth.onAuthStateChange(ev => { if (ev === 'PASSWORD_RECOVERY') { view = 'reset'; render(); } });
+  if (view === 'reset' && !A.user) { view = 'forgot'; render(); say('That reset link has expired. Enter your email for a new one.'); }
+  if (A.user && view !== 'reset') location.href = '/';
+});
+}
+</script>
+</body>
+</html>

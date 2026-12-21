@@ -5,6 +5,11 @@
 //   DEEPSEEK_API_KEY   your DeepSeek key (when AI_PROVIDER is deepseek)
 //   ANTHROPIC_API_KEY  your Claude key (when AI_PROVIDER is anthropic)
 // Optional: AI_MODEL / AI_MODEL_PRO to override the model names below.
+// When the Supabase settings are present (see api/_lib.js), only signed-in users with credits can generate:
+// credits are taken before the AI starts and given back if it fails, is cut off or is cancelled.
+
+const crypto = require('crypto');
+const { accountsOn, getUser, spendCredits, addCredits } = require('./_lib');
 
 const PROVIDERS = {
   deepseek: {
@@ -52,28 +57,58 @@ module.exports = async function handler(req, res) {
   if (!key) return res.status(500).json({ error: 'The server has no ' + p.keyVar + ' set yet.' });
   const model = (tier === 'complex' ? process.env.AI_MODEL_PRO : process.env.AI_MODEL) || p.models[tier];
 
+  // Accounts: check who is asking and take their credits up front.
+  let refund = async () => {};
+  if (accountsOn()) {
+    const cost = tier === 'complex' ? 2 : 1;
+    let user, left;
+    try {
+      user = await getUser(req);
+      if (!user) return res.status(401).json({ error: 'Please log in to create wallpapers.', code: 'login' });
+      left = await spendCredits(user.id, cost);
+    } catch (e) {
+      console.error(e);
+      return res.status(500).json({ error: 'Could not check your credits. Please try again.' });
+    }
+    if (left === null || left === undefined) return res.status(402).json({ error: 'Not enough credits.', code: 'credits' });
+    res.setHeader('x-credits-left', String(left));
+    let refunded = false;
+    refund = async () => {
+      if (refunded) return;
+      refunded = true;
+      try { await addCredits(user.id, cost, 'refund:' + crypto.randomUUID()); } catch (e) { console.error('Refund failed', user.id, cost, e); }
+    };
+  }
+
+  // If the visitor cancels or closes the page, stop the AI and give the credits back.
+  const stop = new AbortController();
+  let finished = false;
+  res.on('close', () => { if (!finished) { stop.abort(); refund(); } });
+
   let upstream;
   try {
     upstream = name === 'anthropic'
       ? await fetch('https://api.anthropic.com/v1/messages', {
-          method: 'POST',
+          method: 'POST', signal: stop.signal,
           headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
           body: JSON.stringify({ model, max_tokens: MAX_TOKENS, stream: true, system: SYSTEM,
             messages: [{ role: 'user', content: prompt }] })
         })
       : await fetch('https://api.deepseek.com/chat/completions', {
-          method: 'POST',
+          method: 'POST', signal: stop.signal,
           headers: { 'content-type': 'application/json', authorization: 'Bearer ' + key },
           body: JSON.stringify({ model, max_tokens: MAX_TOKENS, stream: true, reasoning_effort: tier === 'complex' ? 'high' : 'low',
             messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: prompt }] })
         });
   } catch (e) {
+    await refund();
     return res.status(502).json({ error: 'Could not reach the AI service.' });
   }
 
   if (!upstream.ok) {
     const detail = await upstream.text().catch(() => '');
     console.error('AI error', upstream.status, detail.slice(0, 500));
+    await refund();
     const msg = upstream.status === 401 ? 'The API key was rejected. Check it in Vercel.'
       : upstream.status === 402 ? 'The AI account is out of credit.'
       : upstream.status === 429 ? 'Too many requests right now. Try again in a minute.'
@@ -86,7 +121,7 @@ module.exports = async function handler(req, res) {
   // Read the server-sent events and pass only the generated text to the browser.
   const reader = upstream.body.getReader();
   const dec = new TextDecoder();
-  let buf = '', truncated = false;
+  let buf = '', truncated = false, all = '';
   try {
     for (;;) {
       const { done, value } = await reader.read();
@@ -111,14 +146,18 @@ module.exports = async function handler(req, res) {
           if (ch && ch.delta && ch.delta.content) text = ch.delta.content;
           if (ch && ch.finish_reason === 'length') truncated = true;
         }
-        if (text) res.write(text);
+        if (text) { all += text; res.write(text); }
       }
     }
-    if (truncated) res.write('\n<!--LW_TRUNCATED-->');
+    if (truncated) { await refund(); res.write('\n<!--LW_TRUNCATED-->'); }
+    else if (!/<\/html>/i.test(all)) { await refund(); res.write('\n<!--LW_ERROR:No wallpaper came back this time.-->'); }
   } catch (e) {
+    if (stop.signal.aborted) return; // the visitor cancelled; already refunded
     console.error('Stream error', e);
+    await refund();
     res.write('\n<!--LW_ERROR:The AI stopped partway. Please try again.-->');
   }
+  finished = true;
   res.end();
 };
 
