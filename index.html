@@ -271,15 +271,12 @@ async function generate(userPrompt,base){
   const target=base?Math.max(base.html.length,12000):26000;
   try{
     const tier=(!base&&c===2)?'complex':'default';
-    const r=sample?await sample(input,{
-      modelTier:(!base&&c===2)?'complex':'default',
-      signal:ctl.signal,cache:false,
-      onText:({text})=>{
-        const pct=Math.min(95,3+92*text.length/target);
-        $('ovBar').style.width=pct+'%';
-        $('ovText').textContent=text.length<200?'Dreaming up the idea…':'Writing code: '+(text.length/1024).toFixed(1)+' KB so far';
-      }
-    }):await askBackend(input,tier,ctl.signal);
+    const onText=({text})=>{
+      const pct=Math.min(95,3+92*text.length/target);
+      $('ovBar').style.width=pct+'%';
+      $('ovText').textContent=text.length<200?'Dreaming up the idea…':'Writing code: '+(text.length/1024).toFixed(1)+' KB so far';
+    };
+    const r=sample?await sample(input,{modelTier:tier,signal:ctl.signal,cache:false,onText}):await askBackend(input,tier,ctl.signal,onText);
     const html=extract(r.text||'');
     if(!html||r.truncated)throw {message:r.truncated?'The wallpaper came out too long and was cut off.':'Claude did not return a wallpaper.'};
     const item={id:'w'+Date.now(),name:base?base.name+' (remix)':nameFrom(userPrompt),prompt:userPrompt,html,ts:Date.now()};
@@ -304,15 +301,16 @@ function setBusyUI(b){['goBtn','remixBtn','dlHtml','dlZip'].forEach(id=>$(id).di
 // ---------- AI backend (used when not running inside claude.ai) ----------
 // Expects POST /api/generate {prompt, tier} -> {text, truncated}. Build it on Vercel with the
 // Claude API key kept in an environment variable on the server, never in this file.
-async function askBackend(prompt,tier,signal){
-  let n=0;const tick=setInterval(()=>{n++;$('ovBar').style.width=Math.min(92,3+n*1.2)+'%';$('ovText').textContent='Writing code… '+n+'s'},1000);
-  try{
-    const res=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,tier}),signal});
-    if(res.status===404)throw {message:'The AI backend is not connected yet.'};
-    if(res.status===429)throw {code:'rate_limited'};
-    if(!res.ok)throw {message:'The AI server returned an error ('+res.status+').'};
-    return await res.json();
-  }finally{clearInterval(tick)}
+async function askBackend(prompt,tier,signal,onText){
+  const res=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,tier}),signal});
+  if(res.status===404)throw {message:'The AI backend is not connected yet.'};
+  if(res.status===429)throw {code:'rate_limited'};
+  if(!res.ok){let m='';try{m=(await res.json()).error||''}catch(e){}throw {message:m||'The AI server returned an error ('+res.status+').'}}
+  const rd=res.body.getReader(),dec=new TextDecoder();let text='';
+  for(;;){const {done,value}=await rd.read();if(done)break;text+=dec.decode(value,{stream:true});onText({text})}
+  const err=text.match(/<!--LW_ERROR:([\s\S]*?)-->/);
+  if(err)throw {message:err[1]};
+  return {text,truncated:/<!--LW_TRUNCATED-->/.test(text)};
 }
 
 // ---------- downloads ----------

@@ -6,28 +6,24 @@ Describe any interactive wallpaper (cosmic, creatures, particles, shaders, scene
 
 | File | What it is |
 |---|---|
-| `index.html` | The whole website: prompt box, style picker, live preview, credits, gallery, downloads. Two sample wallpapers are built in. |
-| `README.md` | This file. |
-| `.gitignore` | Keeps secrets (`.env`) and build folders out of GitHub. |
+| `index.html` | The whole website: prompt box, style picker, live preview, credits, gallery, downloads. |
+| `api/generate.js` | The AI backend (a Vercel serverless function). It streams the wallpaper code back to the page. |
+| `vercel.json` | Gives the AI function up to 5 minutes to finish. |
+| `.gitignore` | Keeps secrets (`.env`) out of GitHub. |
 
-## Status
+## Settings (Vercel > Settings > Environment Variables)
 
-- **Works now:** the page, samples, preview, full screen, downloads (.html and Lively/Wallpaper Engine .zip), and the credits UI.
-- **Mocked:** credits live in the visitor's browser and buying credits is fake (tapping a pack adds them free).
-- **Not built yet:** the AI backend. Outside claude.ai, the page sends generations to `POST /api/generate` and will show "The AI backend is not connected yet" until that exists.
+| Name | Value |
+|---|---|
+| `DEEPSEEK_API_KEY` | Your DeepSeek key. Required while using DeepSeek. |
+| `AI_PROVIDER` | Optional. `deepseek` (default) or `anthropic`. |
+| `ANTHROPIC_API_KEY` | Only when `AI_PROVIDER` is `anthropic`. |
+| `AI_MODEL`, `AI_MODEL_PRO` | Optional model overrides. Defaults: `deepseek-flash` / `deepseek-v4-pro`, or `claude-haiku-5-5` / `claude-sonnet-5-5`. |
 
-## Next step: the AI backend (on Vercel)
+Each wallpaper is capped at 16,000 output tokens. Redeploy after changing any setting.
 
-Add one serverless function at `api/generate.js` that:
+**Never put an API key in any file or commit it to GitHub.**
 
-1. Receives `{ "prompt": "...", "tier": "default" | "complex" }`.
-2. Checks the user has credits (needs accounts and a database later).
-3. Calls the Claude API with the key stored in Vercel's **Environment Variables** (`ANTHROPIC_API_KEY`).
-4. Returns `{ "text": "<full HTML>", "truncated": false }`.
+## Still mocked
 
-**Never put an API key in `index.html` or commit it to GitHub.** Anyone can read the page's code.
-
-## Hosting
-
-1. Push this folder to a GitHub repo.
-2. On vercel.com, "Add New Project", import the repo, and deploy. No build settings are needed; it's a static site.
+Credits live in each visitor's browser and buying credits is fake, so anyone with the link can generate. Keep the AI account's balance small until accounts and real payments are added.
