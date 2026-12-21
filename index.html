@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Living Wallpapers</title>
-<meta name="claude:search" content="Living Wallpapers is a prompt-to-live-wallpaper maker: describe any interactive background (abstract, cosmic, creatures, particles, shaders or scenes), and Claude writes an interactive animated desktop wallpaper you can preview, remix and download for Lively or Wallpaper Engine. It has a credits balance, a gallery of your wallpapers and preset prompts. Dark warm studio look with a large live preview.">
+<meta name="claude:search" content="Living Wallpapers is a prompt-to-live-wallpaper maker: describe any interactive background (abstract, cosmic, creatures, particles, shaders or scenes), and AI writes an interactive animated desktop wallpaper you can preview, remix and download for Lively or Wallpaper Engine. It has a credits balance, a gallery of your wallpapers and preset prompts. Dark warm studio look with a large live preview.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -31,6 +31,9 @@ main{max-width:1320px;margin:0 auto;padding:20px clamp(16px,3vw,32px) 40px;displ
 .bar{width:min(360px,70vw);height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin:0 auto}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--peach),var(--acc));transition:width .4s}
 .over p{margin:0;color:var(--dim);font-size:14px}
+.over #ovText{color:var(--ink,#fff);font-size:16px;min-height:1.4em;transition:opacity .35s}
+.over #ovText.fade{opacity:0}
+.over small{color:var(--dim);font-size:12px;opacity:.8}
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0 0}
 .tools .name{margin-right:auto;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .ghost{background:var(--panel);border:1px solid var(--line)}
@@ -84,7 +87,8 @@ dialog h2{font:800 28px/1.05 Syne,sans-serif;margin:0 0 6px}
       <div class="over" id="over">
         <h3 id="ovTitle">Painting your wallpaper</h3>
         <div class="bar"><i id="ovBar"></i></div>
-        <p id="ovText">Claude is writing the wallpaper, about 30 to 90 seconds.</p>
+        <p id="ovText" aria-live="polite">Mixing the colours…</p>
+        <small id="ovHint">Good things take a moment, usually under 2 minutes.</small>
         <div><button class="ghost" id="cancelBtn">Cancel and refund</button></div>
       </div>
     </div>
@@ -263,7 +267,7 @@ async function generate(userPrompt,base){
   const ctl=new AbortController();busy={ctl,c};
   $('over').classList.add('on');$('ovBar').style.width='3%';
   $('ovTitle').textContent=base?'Remixing your wallpaper':'Painting your wallpaper';
-  $('ovText').textContent='Claude is writing the wallpaper, usually 30 to 120 seconds.';
+  startLoadingLines();
   setBusyUI(true);
   const input=base
     ?SYSTEM+'\n\nHere is an existing wallpaper:\n\n'+base.html+'\n\nRewrite it in full with this change, keeping everything else that works: '+userPrompt
@@ -274,11 +278,10 @@ async function generate(userPrompt,base){
     const onText=({text})=>{
       const pct=Math.min(95,3+92*text.length/target);
       $('ovBar').style.width=pct+'%';
-      $('ovText').textContent=text.length<200?'Dreaming up the idea…':'Writing code: '+(text.length/1024).toFixed(1)+' KB so far';
     };
     const r=sample?await sample(input,{modelTier:tier,signal:ctl.signal,cache:false,onText}):await askBackend(input,tier,ctl.signal,onText);
     const html=extract(r.text||'');
-    if(!html||r.truncated)throw {message:r.truncated?'The wallpaper came out too long and was cut off.':'Claude did not return a wallpaper.'};
+    if(!html||r.truncated)throw {message:r.truncated?'The wallpaper came out too long and was cut off.':'No wallpaper came back this time.'};
     const item={id:'w'+Date.now(),name:base?base.name+' (remix)':nameFrom(userPrompt),prompt:userPrompt,html,ts:Date.now()};
     gallery.unshift(item);
     while(gallery.length&&!store.set('gallery',gallery.slice(0,12)))gallery.pop();
@@ -292,15 +295,34 @@ async function generate(userPrompt,base){
     else if(e&&e.code==='not_granted')msg('AI access was not allowed for this page. Credit refunded.');
     else msg(((e&&e.message)||'Something went wrong.')+' Credit refunded, try again.');
   }finally{
-    busy=null;$('over').classList.remove('on');setBusyUI(false);
+    busy=null;stopLoadingLines();$('over').classList.remove('on');setBusyUI(false);
   }
 }
+
+// ---------- rotating loading lines ----------
+const LOADING_LINES=[
+  'Mixing the colours…','Teaching the raindrops to fall…','Sketching the first shapes…',
+  'Hanging the stars, one by one…','Tuning the glow…','Convincing the particles to behave…',
+  'Finding the perfect sunset hue…','Giving everything a gentle drift…','Polishing the light…',
+  'Whispering to the fireflies…','Adding a little magic dust…','Making it notice your cursor…',
+  'Blending the shadows…','Letting the paint dry…','Adding the finishing touches…'
+];
+let loadingTimer=null;
+function startLoadingLines(){
+  stopLoadingLines();
+  const el=$('ovText');let i=0;el.classList.remove('fade');el.textContent=LOADING_LINES[0];
+  loadingTimer=setInterval(()=>{
+    el.classList.add('fade');
+    setTimeout(()=>{i=(i+1)%LOADING_LINES.length;el.textContent=LOADING_LINES[i];el.classList.remove('fade')},350);
+  },3200);
+}
+function stopLoadingLines(){clearInterval(loadingTimer);loadingTimer=null}
 
 function setBusyUI(b){['goBtn','remixBtn','dlHtml','dlZip'].forEach(id=>$(id).disabled=b)}
 
 // ---------- AI backend (used when not running inside claude.ai) ----------
 // Expects POST /api/generate {prompt, tier} -> {text, truncated}. Build it on Vercel with the
-// Claude API key kept in an environment variable on the server, never in this file.
+// AI provider's API key kept in an environment variable on the server, never in this file.
 async function askBackend(prompt,tier,signal,onText){
   const res=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,tier}),signal});
   if(res.status===404)throw {message:'The AI backend is not connected yet.'};
