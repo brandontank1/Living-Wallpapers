@@ -29,7 +29,7 @@ main{max-width:1320px;margin:0 auto;padding:20px clamp(16px,3vw,32px) 40px;displ
 .over.on{display:grid}
 .over h3{font:700 24px/1.1 Syne,sans-serif;margin:0}
 .bar{width:min(360px,70vw);height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin:0 auto}
-.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--peach),var(--acc));transition:width .4s}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--peach),var(--acc));transition:width .3s linear}
 .over p{margin:0;color:var(--dim);font-size:14px}
 .over #ovText{color:var(--ink,#fff);font-size:16px;min-height:1.4em;transition:opacity .35s}
 .over #ovText.fade{opacity:0}
@@ -265,7 +265,7 @@ async function generate(userPrompt,base){
   if(credits<c){msg('Not enough credits.');$('shop').showModal();return}
   setCredits(credits-c);msg('');
   const ctl=new AbortController();busy={ctl,c};
-  $('over').classList.add('on');$('ovBar').style.width='3%';
+  $('over').classList.add('on');startProgress();
   $('ovTitle').textContent=base?'Remixing your wallpaper':'Painting your wallpaper';
   startLoadingLines();
   setBusyUI(true);
@@ -276,8 +276,7 @@ async function generate(userPrompt,base){
   try{
     const tier=(!base&&c===2)?'complex':'default';
     const onText=({text})=>{
-      const pct=Math.min(95,3+92*text.length/target);
-      $('ovBar').style.width=pct+'%';
+      streamPct=Math.min(95,3+92*text.length/target);
     };
     const r=sample?await sample(input,{modelTier:tier,signal:ctl.signal,cache:false,onText}):await askBackend(input,tier,ctl.signal,onText);
     const html=extract(r.text||'');
@@ -287,7 +286,7 @@ async function generate(userPrompt,base){
     while(gallery.length&&!store.set('gallery',gallery.slice(0,12)))gallery.pop();
     gallery=gallery.slice(0,12);
     show(item);msg('Done. Move your mouse over it and click things.');
-    $('ovBar').style.width='100%';
+    stopProgress(true);
   }catch(e){
     setCredits(credits+c);
     if(e&&e.name==='AbortError')msg('Cancelled. Your credit was refunded.');
@@ -295,8 +294,28 @@ async function generate(userPrompt,base){
     else if(e&&e.code==='not_granted')msg('AI access was not allowed for this page. Credit refunded.');
     else msg(((e&&e.message)||'Something went wrong.')+' Credit refunded, try again.');
   }finally{
-    busy=null;stopLoadingLines();$('over').classList.remove('on');setBusyUI(false);
+    busy=null;stopLoadingLines();stopProgress();$('over').classList.remove('on');setBusyUI(false);
   }
+}
+
+// ---------- always-moving progress bar ----------
+// The AI can think for a while before any code streams in, so the bar is driven by a clock:
+// it eases toward ~92% over about two minutes, jumps ahead when streamed code says it is further
+// along, and always creeps forward a little so it never looks stuck.
+let progTimer=null,progStart=0,progPct=0,streamPct=0;
+function startProgress(){
+  stopProgress();progStart=performance.now();progPct=2;streamPct=0;
+  const bar=$('ovBar');bar.style.width='2%';
+  progTimer=setInterval(()=>{
+    const secs=(performance.now()-progStart)/1000;
+    const timePct=92*(1-Math.exp(-secs/50));
+    progPct=Math.min(97,Math.max(progPct+0.04,timePct,streamPct));
+    bar.style.width=progPct.toFixed(2)+'%';
+  },200);
+}
+function stopProgress(done){
+  clearInterval(progTimer);progTimer=null;
+  if(done)$('ovBar').style.width='100%';
 }
 
 // ---------- rotating loading lines ----------
