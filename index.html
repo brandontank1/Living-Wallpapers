@@ -54,10 +54,20 @@ main{max-width:1320px;margin:0 auto;padding:20px clamp(16px,3vw,32px) 40px;displ
 .compose{margin-top:20px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
 .compose h2{font:800 clamp(24px,3vw,34px)/1.05 Syne,sans-serif;margin:0 0 12px}
 textarea{width:100%;min-height:96px;resize:vertical;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:16px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.picker{margin:14px 0 0}
+.picker+.picker{margin-top:12px}
+.lbl{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);margin:0 0 8px}
+.lbl span{font-size:12px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--dim)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px}
 .chips button{min-height:36px;font-weight:500;font-size:14px;background:transparent;border:1px solid var(--line);border-radius:999px;padding:0 14px;color:var(--dim)}
 .styles button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 .chips button:hover{color:var(--ink);border-color:var(--peach)}
+.ideas button{border-radius:10px;background:var(--bg);color:var(--ink);text-align:left;display:inline-flex;align-items:center;gap:8px}
+.ideas button::before{content:"\201C";font:700 20px/1 Syne,Georgia,serif;color:var(--peach);margin-top:6px}
+.ideas button::after{content:"\2192";color:var(--dim);font-size:13px;transition:transform .15s}
+.ideas button:hover::after{color:var(--peach);transform:translateX(2px)}
+textarea.filled{border-color:var(--peach);transition:border-color .2s}
+.row.go-row{margin-top:16px}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .go{background:var(--acc);color:#fff;font-size:17px;padding:0 26px;min-height:50px}
 .go small{font-weight:500;opacity:.85}
@@ -69,8 +79,18 @@ label.pro input{width:20px;height:20px;accent-color:var(--acc)}
 #remixBox input{flex:1 1 260px;min-height:48px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:0 14px;font-size:16px}
 aside h3{font:700 18px/1.2 Syne,sans-serif;margin:0 0 10px}
 .gal{display:grid;gap:10px}
-.card{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-weight:400}
+.card{position:relative;display:flex;align-items:stretch;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .card.cur{border-color:var(--acc)}
+.card .open{flex:1;display:block;text-align:left;background:transparent;border-radius:0;min-height:0;padding:12px 14px;font-weight:400}
+.card .del{flex:none;width:44px;min-height:0;padding:0;border-radius:0;background:transparent;color:var(--dim);display:grid;place-items:center;opacity:.55;transition:opacity .15s,color .15s,background .15s}
+.card:hover .del,.card .del:focus-visible{opacity:1}
+.card .del:hover{color:var(--acc);background:rgba(255,90,60,.08)}
+.card .del svg{width:18px;height:18px}
+.card .ask{position:absolute;inset:0;display:flex;align-items:center;gap:8px;padding:0 10px 0 14px;background:var(--panel)}
+.card .ask p{margin:0 auto 0 0;font-size:14px;font-weight:600}
+.card .ask button{min-height:34px;padding:0 12px;font-size:14px;border-radius:10px}
+.card .ask .yes{background:var(--acc);color:#fff}
+.card .ask .no{background:transparent;border:1px solid var(--line)}
 .card b{display:block;font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .card span{font-size:13px;color:var(--dim)}
 .note{font-size:13px;color:var(--dim);margin-top:18px;line-height:1.5}
@@ -125,9 +145,15 @@ dialog h2{font:800 28px/1.05 Syne,sans-serif;margin:0 0 6px}
     <div class="compose">
       <h2>Describe a wallpaper, get a live one</h2>
       <textarea id="prompt" placeholder="A swarm of glowing moths that circle the cursor like a lamp, and scatter into sparks when you click…"></textarea>
-      <div class="chips styles" id="styles" role="group" aria-label="Style"></div>
-      <div class="chips" id="chips"></div>
-      <div class="row">
+      <div class="picker">
+        <div class="lbl" id="stylesLbl">Style <span>Sets the look. Works with whatever you write.</span></div>
+        <div class="chips styles" id="styles" role="group" aria-labelledby="stylesLbl"></div>
+      </div>
+      <div class="picker">
+        <div class="lbl" id="ideasLbl">Ready-made prompts <span>Tap one to fill the box, then edit it if you like.</span></div>
+        <div class="chips ideas" id="chips" role="group" aria-labelledby="ideasLbl"></div>
+      </div>
+      <div class="row go-row">
         <button class="go" id="goBtn">Create wallpaper <small id="costLbl">· 1 credit</small></button>
         <label class="pro"><input type="checkbox" id="pro"> Pro quality (slower, 2 credits)</label>
       </div>
@@ -205,14 +231,14 @@ const STYLES = [
   ["Scenes","an illustrated place (a room, landscape or street) with parallax and clickable details"]
 ];
 const PRESETS = [
-  "A giant jellyfish made of light drifting through the dark, its tentacles curl toward the cursor and click releases a pulse of glowing spores",
-  "Black hole with an accretion disk that bends the starfield around the mouse, click to drop a star in and watch it spiral",
-  "A swarm of 3000 glowing particles that flock like starlings and scatter from the cursor, hold the mouse to make them form a ring",
-  "Liquid chrome blob that stretches toward the cursor and ripples when clicked, raymarched shader",
-  "Sleepy fox spirit made of blue fire that follows the mouse with its eyes, wakes up when you move fast, purrs when you hover",
-  "Holographic radar HUD that tracks the cursor as a target, with scrolling data and a real clock",
-  "Ink in water: colours bloom from every click and swirl in a flow field the mouse stirs",
-  "Terminal-green digital rain where the letters part around the cursor"
+  ["Jellyfish of light","A giant jellyfish made of light drifting through the dark, its tentacles curl toward the cursor and click releases a pulse of glowing spores"],
+  ["Black hole","Black hole with an accretion disk that bends the starfield around the mouse, click to drop a star in and watch it spiral"],
+  ["Starling swarm","A swarm of 3000 glowing particles that flock like starlings and scatter from the cursor, hold the mouse to make them form a ring"],
+  ["Liquid chrome blob","Liquid chrome blob that stretches toward the cursor and ripples when clicked, raymarched shader"],
+  ["Fox spirit of blue fire","Sleepy fox spirit made of blue fire that follows the mouse with its eyes, wakes up when you move fast, purrs when you hover"],
+  ["Holographic radar HUD","Holographic radar HUD that tracks the cursor as a target, with scrolling data and a real clock"],
+  ["Ink in water","Ink in water: colours bloom from every click and swirl in a flow field the mouse stirs"],
+  ["Digital rain","Terminal-green digital rain where the letters part around the cursor"]
 ];
 
 const SYSTEM = `You are Living Wallpapers, an expert creative coder who writes premium interactive live desktop wallpapers as ONE self-contained HTML file. These are sold to people, so each must feel like a polished, mesmerising piece of art, not a tech demo.
@@ -265,11 +291,37 @@ function renderGal(){
   const g=$('gal');g.textContent='';
   const items=[...SAMPLES,...gallery];
   items.forEach(it=>{
-    const b=document.createElement('button');b.className='card'+(it.id===cur.id?' cur':'');
+    const card=document.createElement('div');card.className='card'+(it.id===cur.id?' cur':'');
+    const b=document.createElement('button');b.className='open';
     const t=document.createElement('b');t.textContent=it.name;
     const s=document.createElement('span');s.textContent=it.ts?new Date(it.ts).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'Included sample';
-    b.append(t,s);b.onclick=()=>{if(!busy)show(it)};g.append(b);
+    b.append(t,s);b.onclick=()=>{if(!busy)show(it)};card.append(b);
+    if(it.ts){
+      const d=document.createElement('button');d.className='del';d.title='Delete';d.setAttribute('aria-label','Delete '+it.name);
+      d.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
+      d.onclick=()=>askDelete(card,it);card.append(d);
+    }
+    g.append(card);
   });
+}
+
+function askDelete(card,it){
+  if(card.querySelector('.ask'))return;
+  const a=document.createElement('div');a.className='ask';
+  const p=document.createElement('p');p.textContent='Delete it?';
+  const yes=document.createElement('button');yes.className='yes';yes.textContent='Delete';
+  const no=document.createElement('button');no.className='no';no.textContent='Keep';
+  yes.onclick=()=>removeItem(it);
+  no.onclick=()=>{a.remove();card.querySelector('.del').focus()};
+  a.onkeydown=e=>{if(e.key==='Escape')no.click()};
+  a.append(p,yes,no);card.append(a);no.focus();
+}
+
+function removeItem(it){
+  gallery=gallery.filter(x=>x.id!==it.id);
+  store.set('gallery',gallery);
+  if(cur.id===it.id&&!busy)show(SAMPLES[0]);else renderGal();
+  msg('Deleted '+it.name+'.');
 }
 
 function nameFrom(p){
@@ -411,7 +463,7 @@ async function zip(){
 }
 
 // ---------- wire up ----------
-PRESETS.forEach(p=>{const b=document.createElement('button');b.textContent=p.split(/,| that | with | where /)[0].slice(0,42);b.onclick=()=>{$('prompt').value=p;$('prompt').focus()};$('chips').append(b)});
+PRESETS.forEach(([n,p])=>{const b=document.createElement('button');b.textContent=n;b.title=p;b.onclick=()=>{const ta=$('prompt');ta.value=p;ta.focus();ta.classList.add('filled');setTimeout(()=>ta.classList.remove('filled'),700)};$('chips').append(b)});
 STYLES.forEach(([n,d],i)=>{const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-pressed',i===0);
   b.onclick=()=>{styleHint=d;document.querySelectorAll('#styles button').forEach(x=>x.setAttribute('aria-pressed',x===b))};$('styles').append(b)});
 function renderPacks(){
