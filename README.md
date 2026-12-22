@@ -1,6 +1,6 @@
 # Living Wallpapers
 
-Describe any interactive wallpaper (cosmic, creatures, particles, shaders, scenes) and AI writes a live, mouse-reactive wallpaper you can preview, remix and download for Lively Wallpaper or Wallpaper Engine.
+Describe any interactive wallpaper (cosmic, creatures, particles, shaders, scenes) and AI writes a live, mouse-reactive wallpaper you can preview, remix and put on your desktop. The "Set as my wallpaper" button walks people through it: Lively Wallpaper on Windows, Plash on Mac, or Wallpaper Engine.
 
 ## What's in here
 
