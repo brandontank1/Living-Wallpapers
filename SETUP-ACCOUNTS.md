@@ -76,7 +76,7 @@ Start in **test mode**: everything works but no real money moves, and you pay wi
 
 3. **Webhook:** open **Developers**, then **Webhooks** (sometimes called **Event destinations**), then **Add endpoint** / **Add destination**.
    - Endpoint URL: `YOUR-SITE/api/stripe-webhook`
-   - Events to send: `checkout.session.completed`, `invoice.paid`, `customer.subscription.deleted`
+   - Events to send: `checkout.session.completed`, `invoice.paid`, `customer.subscription.deleted`, `charge.refunded`
    - Save, then on the endpoint's page reveal the **Signing secret** (starts with `whsec_`) and add it in Vercel:
 
    | Name | Value |
@@ -122,6 +122,7 @@ Prices live in one place, the top of [`api/_lib.js`](api/_lib.js), in pence:
 
 New accounts get 3 free credits (set in `supabase/setup.sql`). One wallpaper or remix costs 1 credit, Pro quality costs 2.
 If the AI fails, the wallpaper is cut off or the person cancels, the server gives the credits back automatically.
+If you refund a payment in Stripe (fully or partly), the matching share of credits is taken back. Credits already spent stay spent: the balance never goes below zero.
 
 ## All the settings in one place
 
