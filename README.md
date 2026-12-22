@@ -9,6 +9,7 @@ Describe any interactive wallpaper (cosmic, creatures, particles, shaders, scene
 | `index.html` | The whole website: prompt box, style picker, live preview, credits, gallery, downloads. |
 | `api/generate.js` | The AI backend (a Vercel serverless function). It streams the wallpaper code back to the page. |
 | `login.html` | Log in, sign up and password reset page. |
+| `terms.html`, `privacy.html`, `refunds.html` | Terms, Privacy Policy and Refund Policy, styled by `legal.css`. Templates, not legal advice: fill in the yellow `[...]` details. |
 | `account.js` | Sign-in state, credits and buying plans on the page. |
 | `api/_lib.js` | Shared account and payment code, and the **credit plan prices**. |
 | `api/config.js`, `api/me.js` | Tell the page whether accounts are on, and the user's credits. |
