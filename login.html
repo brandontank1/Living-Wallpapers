@@ -32,6 +32,8 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(-
 .foot a{color:var(--dim)}
 .msg{min-height:1.4em;margin:14px 0 0;font-size:14px;color:var(--peach)}
 .msg.ok{color:#9fe0b4}
+.legal{margin:12px 0 0;font-size:13px;color:var(--dim)}
+.legal a{color:var(--peach)}
 .perk{display:flex;gap:10px;align-items:center;margin-bottom:18px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font-size:14px;color:var(--dim)}
 .perk strong{color:var(--peach)}
 [hidden]{display:none!important}
@@ -61,6 +63,7 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(-
         <input id="pass" type="password" autocomplete="current-password" minlength="8" required>
       </div>
       <button class="go" id="go" type="submit">Log in</button>
+      <p class="legal" id="legal" hidden>By creating an account you confirm you are 18 or over and agree to our <a href="/terms.html" target="_blank" rel="noopener">Terms</a>. Our <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a> explains how we use your information.</p>
     </form>
 
     <div class="foot">
@@ -92,6 +95,7 @@ function render() {
   $('tabIn').setAttribute('aria-selected', view === 'in');
   $('tabUp').setAttribute('aria-selected', view === 'up');
   $('perk').hidden = view !== 'up';
+  $('legal').hidden = view !== 'up';
   $('emailRow').hidden = view === 'reset';
   $('passRow').hidden = view === 'forgot';
   $('pass').autocomplete = view === 'in' ? 'current-password' : 'new-password';
