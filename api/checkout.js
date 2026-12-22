@@ -36,6 +36,8 @@ module.exports = async function handler(req, res) {
         recurring: plan.monthly ? { interval: 'month' } : undefined
       } } },
       metadata: { user_id: user.id, plan: id, credits: plan.credits },
+      // Copied onto the payment, so a later refund knows how many credits it covered.
+      payment_intent_data: plan.monthly ? undefined : { metadata: { user_id: user.id, plan: id, credits: plan.credits } },
       subscription_data: plan.monthly ? { metadata: { user_id: user.id, plan: id, credits: plan.credits } } : undefined
     });
     res.status(200).json({ url: session.url });

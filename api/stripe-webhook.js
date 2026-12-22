@@ -1,7 +1,7 @@
 // Stripe calls this address after a payment. It checks the message really came from Stripe,
 // then adds credits to the right account. Each Stripe event is only ever counted once.
 const crypto = require('crypto');
-const { PLANS, env, getProfile, updateProfile, addCredits } = require('./_lib');
+const { PLANS, env, getProfile, updateProfile, addCredits, stripe } = require('./_lib');
 
 function rawBody(req) {
   return new Promise((resolve, reject) => {
@@ -54,6 +54,9 @@ module.exports = async function handler(req, res) {
       } else console.error('invoice.paid for unknown customer', o.customer);
     }
 
+    // Refunds (full or partial) take back the matching share of the credits that payment bought.
+    if (ev.type === 'charge.refunded' && o.customer) await takeBackCredits(ev, o);
+
     // Monthly plan cancelled or ended: keep their credits, stop the refills.
     if (ev.type === 'customer.subscription.deleted' && o.customer) {
       const p = await getProfile('stripe_customer_id=eq.' + encodeURIComponent(o.customer));
@@ -65,6 +68,37 @@ module.exports = async function handler(req, res) {
   }
   res.status(200).json({ received: true });
 };
+
+// How many credits a charge bought: from the payment's own note when it has one,
+// otherwise by matching the amount paid to a plan's price.
+async function creditsBought(charge) {
+  let meta = charge.metadata || {};
+  if (!meta.credits && charge.payment_intent) {
+    try { meta = (await stripe('payment_intents/' + encodeURIComponent(charge.payment_intent), null, 'GET')).metadata || {}; }
+    catch (e) { console.error('Could not read payment', charge.payment_intent, e.message); }
+  }
+  if (Number(meta.credits) > 0) return Number(meta.credits);
+  const plan = Object.values(PLANS).find(p => p.price === charge.amount && p.currency === charge.currency);
+  return plan ? plan.credits : 0;
+}
+
+async function takeBackCredits(ev, charge) {
+  const p = await getProfile('stripe_customer_id=eq.' + encodeURIComponent(charge.customer));
+  if (!p) return console.error('Refund for unknown customer', charge.customer);
+  const bought = await creditsBought(charge);
+  if (!bought || !charge.amount) return console.error('Refund: could not tell how many credits charge', charge.id, 'bought');
+
+  // Each refund event says how much has been refunded in total so far, and how much before it.
+  const share = cents => Math.round(bought * Math.min(cents, charge.amount) / charge.amount);
+  const before = (ev.data.previous_attributes && ev.data.previous_attributes.amount_refunded) || 0;
+  const owed = share(charge.amount_refunded) - share(before);
+  if (owed <= 0) return;
+
+  // Credits already spent can't be taken back: take what's left and never go below zero.
+  const take = Math.min(owed, p.credits);
+  if (take < owed) console.warn('Refund on', charge.id, ':', owed - take, 'credits were already spent by', p.id);
+  if (take > 0) await addCredits(p.id, -take, ev.id);
+}
 
 // Stripe's signature check needs the exact bytes it sent.
 module.exports.config = { api: { bodyParser: false } };
