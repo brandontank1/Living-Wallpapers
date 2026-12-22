@@ -82,8 +82,21 @@ async function stripe(path, params, method) {
     body: params ? form(params) : undefined
   });
   const data = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error('Stripe ' + path + ' failed: ' + ((data.error && data.error.message) || r.status));
+  if (!r.ok) throw Object.assign(new Error('Stripe ' + path + ' failed: ' + ((data.error && data.error.message) || r.status)), { status: r.status });
   return data;
+}
+
+// The saved Stripe customer, if it still exists in the current mode. A customer made with test keys
+// doesn't exist once live keys are in use (and the other way round), so that counts as none.
+async function liveCustomer(id) {
+  if (!id) return null;
+  try {
+    const c = await stripe('customers/' + encodeURIComponent(id), null, 'GET');
+    return c.deleted ? null : c.id;
+  } catch (e) {
+    if (e.status === 404) return null;
+    throw e;
+  }
 }
 
 // ---------- small helpers ----------
@@ -97,4 +110,4 @@ function readJson(req) {
   return {};
 }
 
-module.exports = { PLANS, env, accountsOn, paymentsOn, getUser, getProfile, updateProfile, spendCredits, addCredits, stripe, siteUrl, readJson };
+module.exports = { PLANS, env, accountsOn, paymentsOn, getUser, getProfile, updateProfile, spendCredits, addCredits, stripe, liveCustomer, siteUrl, readJson };

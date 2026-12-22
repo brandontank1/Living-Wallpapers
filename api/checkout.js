@@ -1,5 +1,5 @@
 // Starts a Stripe Checkout page for one of the credit plans and returns its address.
-const { PLANS, paymentsOn, getUser, getProfile, updateProfile, stripe, siteUrl, readJson } = require('./_lib');
+const { PLANS, paymentsOn, getUser, getProfile, updateProfile, stripe, liveCustomer, siteUrl, readJson } = require('./_lib');
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Use POST.' });
@@ -14,7 +14,8 @@ module.exports = async function handler(req, res) {
     if (plan.monthly && profile.plan) return res.status(400).json({ error: 'You already have the monthly plan. Use Manage plan to change it.' });
 
     // One Stripe customer per account, so monthly renewals can be matched back to the right person.
-    let customer = profile.stripe_customer_id;
+    // A customer saved while testing doesn't exist in live mode, so make a fresh one then.
+    let customer = await liveCustomer(profile.stripe_customer_id);
     if (!customer) {
       customer = (await stripe('customers', { email: user.email, metadata: { user_id: user.id } })).id;
       await updateProfile(user.id, { stripe_customer_id: customer });
@@ -40,6 +41,7 @@ module.exports = async function handler(req, res) {
     res.status(200).json({ url: session.url });
   } catch (e) {
     console.error(e);
-    res.status(500).json({ error: 'Could not start checkout. Please try again.' });
+    // Stripe's own reason (keys are never included in it) makes setup problems easy to spot.
+    res.status(500).json({ error: 'Could not start checkout. ' + String(e.message || '').replace(/^Stripe [\w\/]+ failed: /, '') });
   }
 };
