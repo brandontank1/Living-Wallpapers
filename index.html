@@ -104,6 +104,21 @@ dialog h2{font:800 28px/1.05 Syne,sans-serif;margin:0 0 6px}
 .pack strong{font:800 30px/1 Syne,sans-serif}
 .pack span{color:var(--dim);font-size:14px}
 .pack button{margin-top:6px;background:var(--acc);color:#fff}
+.setwp{background:var(--acc);color:#fff}
+.tabs{display:flex;gap:8px;margin:16px 0 4px}
+.tabs button{flex:1;background:var(--bg);border:1px solid var(--line);color:var(--dim)}
+.tabs button[aria-pressed=true]{border-color:var(--acc);color:var(--ink)}
+.steps{list-style:none;counter-reset:s;margin:0;padding:0}
+.steps li{counter-increment:s;position:relative;padding:14px 0 14px 46px;border-bottom:1px solid var(--line)}
+.steps li::before{content:counter(s);position:absolute;left:0;top:14px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:1px solid var(--line);color:var(--peach);font-weight:700;font-size:14px}
+.steps b{display:block}
+.steps p{margin:2px 0 0;font-size:14px;color:var(--dim)}
+.steps .act{display:inline-flex;align-items:center;min-height:44px;margin-top:10px;padding:0 18px;border-radius:12px;font-weight:600;font-size:15px;text-decoration:none;color:var(--ink);background:var(--bg);border:1px solid var(--line)}
+.steps .act.main{background:var(--acc);border-color:var(--acc);color:#fff}
+#setup details{margin-top:14px;font-size:14px;color:var(--dim)}
+#setup summary{cursor:pointer;color:var(--ink);font-weight:600;min-height:32px}
+#setup details p{margin:8px 0}
+#setup a:not(.act){color:var(--peach)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -138,8 +153,7 @@ dialog h2{font:800 28px/1.05 Syne,sans-serif;margin:0 0 6px}
     <div class="tools">
       <div class="name" id="curName">Watcher Orb (sample)</div>
       <button class="ghost" id="fsBtn">Full screen</button>
-      <button class="ghost" id="dlHtml">Download .html</button>
-      <button class="ghost" id="dlZip">Download for Lively / Wallpaper Engine</button>
+      <button class="setwp" id="setBtn">Set as my wallpaper</button>
     </div>
 
     <div class="compose">
@@ -179,6 +193,42 @@ dialog h2{font:800 28px/1.05 Syne,sans-serif;margin:0 0 6px}
   <p style="margin:0;color:var(--dim)" id="shopNote">One credit makes one wallpaper or one remix. Demo mode: tapping a pack adds the credits for free.</p>
   <div class="packs" id="packs"></div>
   <div class="row" style="justify-content:flex-end"><button class="ghost" id="shopClose">Close</button></div>
+</dialog>
+
+<dialog id="setup" aria-labelledby="setupTitle">
+  <h2 id="setupTitle">Put it on your desktop</h2>
+  <p style="margin:0;color:var(--dim)" id="setupSub"></p>
+  <div class="tabs" role="group" aria-label="Your computer">
+    <button data-os="win">Windows</button>
+    <button data-os="mac">Mac</button>
+  </div>
+  <div data-for="win">
+    <ol class="steps">
+      <li><b>Get Lively Wallpaper (free)</b><p>The app that runs live wallpapers. You only do this once. Use this link, as the Store has lookalikes.</p>
+        <a class="act" href="https://apps.microsoft.com/store/detail/9NTM2QC6QWS7" target="_blank" rel="noopener">Open in Microsoft Store</a></li>
+      <li><b>Download your wallpaper</b><p>Leave it as a .zip. There is no need to unzip it.</p>
+        <button class="act main" data-zip>Download wallpaper</button></li>
+      <li><b>Drag the .zip into the Lively window</b><p>Then click the wallpaper in Lively's library to put it on your desktop. It reacts to your mouse straight away.</p></li>
+    </ol>
+    <details><summary>I use Wallpaper Engine</summary>
+      <p>Download the wallpaper above and unzip it. In Wallpaper Engine, open the Wallpaper Editor, drag index.html onto Create Wallpaper, then click OK.</p></details>
+  </div>
+  <div data-for="mac">
+    <ol class="steps">
+      <li><b>Get Plash (free)</b><p>The app that runs live wallpapers. You only do this once. Older versions of macOS are listed on the same page.</p>
+        <a class="act" href="https://sindresorhus.com/plash" target="_blank" rel="noopener">Get Plash</a></li>
+      <li><b>Download your wallpaper</b><p>If it arrives as a .zip, double-click it to get a folder. Keep that folder somewhere safe, such as Documents.</p>
+        <button class="act main" data-zip>Download wallpaper</button></li>
+      <li><b>Choose the folder in Plash</b><p>Click the Plash icon in the menu bar, then Add Website…, then Local Website…, and pick the folder.</p></li>
+    </ol>
+    <details><summary>Making it react to clicks on a Mac</summary>
+      <p>Clicks go to your desktop by default. Turn on Browsing Mode from the Plash menu to play with the wallpaper, and turn it off to use your desktop again.</p></details>
+  </div>
+  <details><summary>Just want the file?</summary>
+    <p>Download the web page on its own and open it in any browser.</p>
+    <button class="ghost" id="dlHtml">Download .html</button></details>
+  <div class="msg" id="setupMsg" role="status"></div>
+  <div class="row" style="justify-content:flex-end"><button class="ghost" id="setupClose">Close</button></div>
 </dialog>
 
 <script type="application/json" id="orbSrc">"\u003c!doctype html>\u003chtml>\u003chead>\u003cmeta charset=utf8>\u003cmeta name=viewport content=\"width=device-width,initial-scale=1,viewport-fit=cover\">\u003cstyle>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#06041a;color:#fff}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}\u003c/style>\u003c/head>\u003cbody>\n\u003ctitle>Watcher Orb Wallpaper\u003c/title>\n\u003cmeta name=\"claude:viewport-fit-sides\" content=\"cover\">\n\u003cstyle>\n/* VOICE occasion, a calm living wallpaper\n   IDEA a celestial eye floating in a nebula, quietly watching your cursor\n   PICTURE full-screen canvas: aurora haze, parallax stars, glass orb whose iris follows the pointer\n   COLOUR midnight indigo ground, violet and teal haze, iris rose to cyan\n   TYPE none, pure picture\n   LAYOUT orb dead centre, nothing near the edges so desktop icons and taskbar stay clear */\n:root{color-scheme:dark}\nhtml,body{margin:0;height:100%;background:#06041a;overflow:hidden;cursor:default}\ncanvas{position:fixed;inset:0;width:100%;height:100%;display:block}\n\u003c/style>\n\u003ccanvas id=\"c\" aria-label=\"Animated nebula wallpaper with a glowing orb in the centre whose iris follows the mouse\">\u003c/canvas>\n\u003cscript>\n{\nconst c=document.getElementById('c'),x=c.getContext('2d');\nlet W=0,H=0,dpr=1,stars=[],sparks=[],t=0;\nconst m={x:0,y:0,last:-1e9,on:false},gaze={x:0,y:0},lean={x:0,y:0};\nlet blink=1,nextBlink=4;\nlet s=7;const r=()=>(s=s*16807%2147483647)/2147483647;\nconst reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;\nconst resize=()=>{dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0);\n s=7;stars=[];const n=Math.round(W*H/5000);\n for(let i=0;i\u003cn;i++)stars.push({x:r()*W,y:r()*H,z:.2+r()*.8,p:r()*6.28,h:r()\u003c.15?'#ffd6f5':r()\u003c.3?'#bdf3ff':'#ffffff'});};\nconst ro=new ResizeObserver(resize);ro.observe(document.body);resize();\naddEventListener('pointermove',e=>{m.x=e.clientX;m.y=e.clientY;m.last=t;m.on=true;\n if(sparks.length\u003c140)for(let i=0;i\u003c2;i++)sparks.push({x:m.x,y:m.y,vx:(Math.random()-.5)*.6,vy:(Math.random()-.5)*.6-.2,l:1,h:Math.random()\u003c.5?'255,140,220':'120,230,255'});});\nconst blob=(cx,cy,rad,col,a)=>{const g=x.createRadialGradient(cx,cy,0,cx,cy,rad);g.addColorStop(0,`rgba(${col},${a})`);g.addColorStop(1,`rgba(${col},0)`);x.fillStyle=g;x.fillRect(cx-rad,cy-rad,rad*2,rad*2);};\nconst frame=()=>{t+=1/60;\n const cx=W/2,cy=H*.47,R=Math.min(W,H)*.13;\n // target: mouse, or a slow wander when idle\n let tx,ty;\n if(m.on&&t-m.last\u003c5){tx=m.x;ty=m.y;}else{tx=cx+Math.cos(t*.31)*W*.3;ty=cy+Math.sin(t*.47)*H*.25;}\n const dx=tx-cx,dy=ty-cy,d=Math.hypot(dx,dy)||1,k=Math.min(1,d/(Math.min(W,H)*.45));\n gaze.x+=(dx/d*k-gaze.x)*.08;gaze.y+=(dy/d*k-gaze.y)*.08;\n lean.x+=(dx*.04-lean.x)*.05;lean.y+=(dy*.04-lean.y)*.05;\n // background\n const bg=x.createLinearGradient(0,0,W*.3,H);bg.addColorStop(0,'#07041c');bg.addColorStop(.55,'#140a36');bg.addColorStop(1,'#04122a');\n x.globalCompositeOperation='source-over';x.fillStyle=bg;x.fillRect(0,0,W,H);\n x.globalCompositeOperation='lighter';\n const big=Math.max(W,H);\n blob(W*(.25+.08*Math.sin(t*.07)),H*(.3+.1*Math.cos(t*.05)),big*.55,'120,50,220',.22);\n blob(W*(.78+.07*Math.cos(t*.06)),H*(.65+.08*Math.sin(t*.08)),big*.5,'0,170,190',.16);\n blob(W*(.55+.1*Math.sin(t*.04)),H*(.15+.06*Math.sin(t*.09)),big*.4,'230,60,170',.12);\n blob(cx,cy,R*5.5,'150,90,255',.14);\n // stars with parallax\n for(const st of stars){const px=st.x-gaze.x*30*st.z,py=st.y-gaze.y*30*st.z;\n  const a=.25+.6*st.z*(.6+.4*Math.sin(t*1.4+st.p));x.globalAlpha=a;x.fillStyle=st.h;\n  const sz=st.z*1.6;x.fillRect(px,py,sz,sz);}\n x.globalAlpha=1;\n // orbit rings\n const ox=cx+lean.x,oy=cy+lean.y;\n for(let ring=0;ring\u003c2;ring++){const rr=R*(1.55+ring*.45),tilt=.28+gaze.y*.12,rot=-.35+gaze.x*.25+ring*.5,n=ring?70:50;\n  for(let i=0;i\u003cn;i++){const a=i/n*6.283+t*(ring?.12:-.18);\n   const ex=Math.cos(a)*rr,ey=Math.sin(a)*rr*tilt;\n   const px=ox+ex*Math.cos(rot)-ey*Math.sin(rot),py=oy+ex*Math.sin(rot)+ey*Math.cos(rot);\n   const front=Math.sin(a)>0;if(!front)continue;\n   x.globalAlpha=.35+.5*Math.sin(a);x.fillStyle=ring?'#9ff0ff':'#ffb8ec';x.beginPath();x.arc(px,py,ring?1.3:1.8,0,6.283);x.fill();}}\n x.globalAlpha=1;\n // halo\n blob(ox,oy,R*2.2,'190,130,255',.35);\n x.globalCompositeOperation='source-over';\n // glass body\n const body=x.createRadialGradient(ox-R*.35,oy-R*.4,R*.1,ox,oy,R);\n body.addColorStop(0,'#3b2a78');body.addColorStop(.7,'#120a30');body.addColorStop(1,'#1d1450');\n x.fillStyle=body;x.beginPath();x.arc(ox,oy,R,0,6.283);x.fill();\n // iris\n nextBlink-=1/60;if(nextBlink\u003c0){blink=Math.max(0,blink-.18);if(blink===0)nextBlink=3+Math.random()*5;}else blink=Math.min(1,blink+.12);\n x.save();x.beginPath();x.arc(ox,oy,R*.98,0,6.283);x.clip();\n const ix=ox+gaze.x*R*.42,iy=oy+gaze.y*R*.42,IR=R*.5;\n x.translate(ix,iy);x.scale(1-Math.abs(gaze.x)*.15,(1-Math.abs(gaze.y)*.15)*Math.max(.05,blink));\n const ir=x.createRadialGradient(0,0,IR*.1,0,0,IR);\n ir.addColorStop(0,'#fff6fd');ir.addColorStop(.25,'#ff7ad9');ir.addColorStop(.65,'#7c5cff');ir.addColorStop(.92,'#3fe0ff');ir.addColorStop(1,'rgba(63,224,255,0)');\n x.fillStyle=ir;x.beginPath();x.arc(0,0,IR,0,6.283);x.fill();\n x.strokeStyle='rgba(255,255,255,.18)';x.lineWidth=1;\n for(let i=0;i\u003c36;i++){const a=i/36*6.283+t*.05;x.beginPath();x.moveTo(Math.cos(a)*IR*.3,Math.sin(a)*IR*.3);x.lineTo(Math.cos(a)*IR*.85,Math.sin(a)*IR*.85);x.stroke();}\n const pr=IR*(.26+.03*Math.sin(t*1.3));\n x.fillStyle='#0a0620';x.beginPath();x.arc(0,0,pr,0,6.283);x.fill();\n x.restore();\n // glass highlights\n x.fillStyle='rgba(255,255,255,.22)';x.beginPath();x.ellipse(ox-R*.38,oy-R*.48,R*.3,R*.14,-.6,0,6.283);x.fill();\n x.fillStyle='rgba(255,255,255,.6)';x.beginPath();x.arc(ox-R*.2,oy-R*.62,R*.04,0,6.283);x.fill();\n x.strokeStyle='rgba(200,170,255,.45)';x.lineWidth=1.5;x.beginPath();x.arc(ox,oy,R,0,6.283);x.stroke();\n // back half of rings drawn behind? draw front sparkles trail\n x.globalCompositeOperation='lighter';\n for(let i=sparks.length-1;i>=0;i--){const p=sparks[i];p.x+=p.vx;p.y+=p.vy;p.l-=.018;\n  if(p.l\u003c=0){sparks.splice(i,1);continue;}\n  x.fillStyle=`rgba(${p.h},${p.l*.8})`;x.beginPath();x.arc(p.x,p.y,1+2*p.l,0,6.283);x.fill();}\n x.globalCompositeOperation='source-over';\n if(!reduce)requestAnimationFrame(frame);\n};\nframe();\nif(reduce)addEventListener('pointermove',()=>requestAnimationFrame(frame));\n}\n\u003c/script>\n\n\u003c/body>\u003c/html>"</script>
@@ -420,7 +470,7 @@ function startLoadingLines(){
 }
 function stopLoadingLines(){clearInterval(loadingTimer);loadingTimer=null}
 
-function setBusyUI(b){['goBtn','remixBtn','dlHtml','dlZip'].forEach(id=>$(id).disabled=b)}
+function setBusyUI(b){['goBtn','remixBtn','setBtn'].forEach(id=>$(id).disabled=b)}
 
 // ---------- AI backend (used when not running inside claude.ai) ----------
 // Expects POST /api/generate {prompt, tier} -> {text, truncated}. Build it on Vercel with the
@@ -458,8 +508,20 @@ async function zip(){
   z.file('index.html',cur.html);
   z.file('project.json',JSON.stringify({title:cur.name,type:'web',file:'index.html',description:'Made with Living Wallpapers: '+cur.prompt},null,2));
   z.file('LivelyInfo.json',JSON.stringify({AppVersion:'1.0.0.0',Title:cur.name,Desc:cur.prompt,Author:'Living Wallpapers',License:'',Contact:'',Type:1,FileName:'index.html'},null,2));
-  z.file('HOW-TO-INSTALL.txt','Lively Wallpaper (free, Windows): open Lively, click +, choose this zip.\r\nWallpaper Engine: open the Wallpaper Editor, Create Wallpaper, pick index.html from this folder, then Save.\r\nAny browser: open index.html to try it.\r\n');
-  save(f+'.zip',await z.generateAsync({type:'blob'}));
+  z.file('HOW-TO-INSTALL.txt',[
+    'WINDOWS - Lively Wallpaper (free)',
+    '1. Get Lively: https://apps.microsoft.com/store/detail/9NTM2QC6QWS7',
+    '2. Drag the .zip into the Lively window (no need to unzip it).',
+    '3. Click the wallpaper in the library to put it on your desktop.','',
+    'MAC - Plash (free)',
+    '1. Get Plash: https://sindresorhus.com/plash',
+    '2. Unzip the download and keep the folder somewhere safe.',
+    '3. Plash menu bar icon > Add Website... > Local Website... > pick the folder.',
+    '4. To click on the wallpaper, turn on Browsing Mode in the Plash menu.','',
+    'WALLPAPER ENGINE (Windows, paid)',
+    'Unzip, open the Wallpaper Editor, drag index.html onto Create Wallpaper, click OK.','',
+    'ANY BROWSER: open index.html to try it.',''].join('\r\n'));
+  await save(f+'.zip',await z.generateAsync({type:'blob'}));
 }
 
 // ---------- wire up ----------
@@ -498,14 +560,29 @@ function renderPacks(){
 renderPacks();
 $('buyBtn').onclick=()=>$('shop').showModal();
 $('shopClose').onclick=()=>$('shop').close();
+
+// ---------- set as wallpaper guide ----------
+function pickOS(os){
+  document.querySelectorAll('#setup [data-os]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.os===os));
+  document.querySelectorAll('#setup [data-for]').forEach(d=>d.hidden=d.dataset.for!==os);
+}
+const onPhone=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+pickOS(!onPhone&&/Macintosh/.test(navigator.userAgent)?'mac':'win');
+document.querySelectorAll('#setup [data-os]').forEach(b=>b.onclick=()=>pickOS(b.dataset.os));
+$('setBtn').onclick=()=>{
+  $('setupSub').textContent=cur.name+(onPhone?'. These wallpapers are for computers, so follow these steps on your laptop.':'. Three steps, about two minutes the first time.');
+  $('setupMsg').textContent='';$('setup').showModal();
+};
+$('setupClose').onclick=()=>$('setup').close();
+async function fromSetup(job){msg('');await job();$('setupMsg').textContent=$('msg').textContent}
+document.querySelectorAll('#setup [data-zip]').forEach(b=>b.onclick=()=>fromSetup(zip));
 $('pro').onchange=()=>{$('costLbl').textContent='· '+cost()+' credit'+(cost()>1?'s':'')};
 $('goBtn').onclick=()=>{const p=$('prompt').value.trim();if(p.length<6){msg('Describe your scene in a few words first.');$('prompt').focus();return}generate(p)};
 $('remixBtn').onclick=()=>{const p=$('remix').value.trim();if(!p){$('remix').focus();return}generate(p,cur).then(()=>{$('remix').value=''})};
 $('remix').onkeydown=e=>{if(e.key==='Enter')$('remixBtn').click()};
 $('cancelBtn').onclick=()=>{if(busy)busy.ctl.abort()};
 $('fsBtn').onclick=()=>{const s=$('stage');(s.requestFullscreen||s.webkitRequestFullscreen||(()=>{})).call(s)?.catch?.(()=>{})};
-$('dlHtml').onclick=()=>save(slug()+'.html',cur.html);
-$('dlZip').onclick=zip;
+$('dlHtml').onclick=()=>fromSetup(()=>save(slug()+'.html',cur.html));
 
 setCredits(credits);show(cur);
 
