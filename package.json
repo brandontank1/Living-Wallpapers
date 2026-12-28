@@ -1,0 +1,7 @@
+{
+  "name": "living-wallpapers",
+  "private": true,
+  "dependencies": {
+    "@vercel/functions": "^4.0.8"
+  }
+}
