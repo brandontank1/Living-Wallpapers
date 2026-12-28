@@ -16,7 +16,8 @@ Describe any interactive wallpaper (cosmic, creatures, particles, shaders, scene
 | `api/stripe-webhook.js` | Stripe calls this after a payment to add credits. |
 | `supabase/setup.sql` | Creates the accounts tables in Supabase. |
 | `SETUP-ACCOUNTS.md` | **Step-by-step guide** to switch on accounts and payments. |
-| `vercel.json` | Gives the AI function up to 5 minutes to finish. |
+| `vercel.json` | Gives the AI function up to 5 minutes to finish, and lets it notice when a visitor cancels. |
+| `package.json` | Lists the one Vercel helper the AI function needs. Vercel installs it by itself. |
 | `.gitignore` | Keeps secrets (`.env`) out of GitHub. |
 
 ## Settings (Vercel > Settings > Environment Variables)

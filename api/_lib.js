@@ -38,8 +38,8 @@ async function getUser(req) {
   return u && u.id ? { id: u.id, email: u.email || '' } : null;
 }
 
-async function rpc(fn, args) {
-  const r = await fetch(sbUrl('/rest/v1/rpc/' + fn), { method: 'POST', headers: adminHeaders(), body: JSON.stringify(args) });
+async function rpc(fn, args, signal) {
+  const r = await fetch(sbUrl('/rest/v1/rpc/' + fn), { method: 'POST', headers: adminHeaders(), body: JSON.stringify(args), signal });
   if (!r.ok) throw new Error('Supabase ' + fn + ' failed: ' + r.status + ' ' + (await r.text().catch(() => '')).slice(0, 300));
   return r.json();
 }
@@ -62,6 +62,19 @@ async function updateProfile(id, fields) {
 const spendCredits = (uid, amount) => rpc('spend_credits', { uid, amount });
 // add_credits ignores a repeated event_id, so a retried Stripe event never pays twice.
 const addCredits = (uid, amount, eventId) => rpc('add_credits', { uid, amount, event_id: eventId });
+
+// Gives credits back after a failed wallpaper. Tries a few times, and the shared event id means it can only
+// count once. Returns true when saved; never throws.
+async function refundCredits(uid, amount, eventId) {
+  for (let i = 0; i < 4; i++) {
+    if (i) await new Promise(r => setTimeout(r, 1000 * i));
+    try {
+      await rpc('add_credits', { uid, amount, event_id: eventId }, AbortSignal.timeout(5000));
+      return true;
+    } catch (e) { console.error('Refund try ' + (i + 1) + ' failed', uid, amount, eventId, e); }
+  }
+  return false;
+}
 
 // ---------- Stripe ----------
 function form(obj, prefix, out) {
@@ -110,4 +123,4 @@ function readJson(req) {
   return {};
 }
 
-module.exports = { PLANS, env, accountsOn, paymentsOn, getUser, getProfile, updateProfile, spendCredits, addCredits, stripe, liveCustomer, siteUrl, readJson };
+module.exports = { PLANS, env, accountsOn, paymentsOn, getUser, getProfile, updateProfile, spendCredits, addCredits, refundCredits, stripe, liveCustomer, siteUrl, readJson };

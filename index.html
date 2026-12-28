@@ -367,18 +367,30 @@ async function generate(userPrompt,base){
     show(item);msg('Done. Move your mouse over it and click things.');
     stopProgress(true);
   }catch(e){
-    // With accounts the server gives credits back itself, so just re-read the balance.
-    // After a cancel the server may take a moment to notice, so check again shortly after.
-    if(live()){ACC.refresh();setTimeout(()=>ACC.refresh(),2500)}else setCredits(credits+c);
     if(e&&e.code==='login'){location.href='/login.html';return}
     if(e&&e.code==='credits'){msg('Not enough credits.');$('shop').showModal();return}
-    if(e&&e.name==='AbortError')msg('Cancelled. Your credit was refunded.');
-    else if(e&&e.code==='rate_limited')msg('Too many requests right now. Wait a minute and try again. Credit refunded.');
-    else if(e&&e.code==='not_granted')msg('AI access was not allowed for this page. Credit refunded.');
-    else msg(((e&&e.message)||'Something went wrong.')+' Credit refunded, try again.');
+    const why=e&&e.name==='AbortError'?'Cancelled.'
+      :e&&e.code==='rate_limited'?'Too many requests right now. Wait a minute and try again.'
+      :e&&e.code==='not_granted'?'AI access was not allowed for this page.'
+      :(e&&e.message)||'Something went wrong.';
+    const back=c===1?'Your credit is back.':'Your '+c+' credits are back.';
+    if(live())confirmRefund(why,back,credits+c);else{setCredits(credits+c);msg(why+' '+back)}
   }finally{
     busy=null;stopLoadingLines();stopProgress();$('over').classList.remove('on');setBusyUI(false);
   }
+}
+
+// With accounts the server gives the credits back. Only say so once the saved balance really shows it.
+async function confirmRefund(why,back,expected){
+  msg(why+' Returning your credits…');
+  for(let i=0;i<6;i++){
+    await new Promise(r=>setTimeout(r,i?2500:400));
+    if(busy)return;
+    await ACC.refresh();
+    if(busy)return;
+    if(ACC.user&&ACC.user.credits>=expected){msg(why+' '+back);return}
+  }
+  msg(why+' Your credits have not come back yet. Refresh the page in a minute to check your balance.');
 }
 
 // ---------- always-moving progress bar ----------
